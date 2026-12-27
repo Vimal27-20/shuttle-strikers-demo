@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en" data-look="berry">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Shuttle Strikers version 2</title>
+<meta name="claude:search" content="Version 2, for phone, tablet and laptop, with three club colour themes the admin can choose from, short animations and badminton markers in the calendar. A clickable mobile prototype of a badminton club app. It opens with a splash screen, email code sign-in and a choice of player avatar holding a racket. Members swipe through upcoming games. Everyone sees a shared calendar of past and coming games, taps a date to see what happened, joins games and pays one overall share. A club money meter shows everyone whether the club is fully paid or short. An admin view creates games on a calendar, adds court and shuttle fees, checks a club overview, gives members tags, records who came and confirms payments. Sample data only.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#221018">
+<meta name="apple-mobile-web-app-title" content="Strikers">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&family=Nunito+Sans:wght@400;600;700&display=swap">
+<style>
+/* Design tokens. Sizes are in rem so text and spacing grow with the reader's text size. */
+:root{color-scheme:light dark;--nav:5.75rem}
+/* Each theme is about 60% quiet neutral, 30% court colour and 10% button colour. The button colour only ever means "tap here". */
+/* Berry and lime. Opposites on the colour wheel, so the lime button stands out. Green means done. */
+[data-look=berry]{--bg:light-dark(#fbf3f7,#1a0d15);--solid:light-dark(#ffffff,#34192b);--edge:light-dark(#ffffffd9,#ffffff2e);--card:light-dark(#ffffffeb,#34192beb);--ink:light-dark(#2a1220,#fbeef5);--soft:light-dark(#5b4351,#dcc6d2);--line:light-dark(#6b1f4a2b,#ffffff2b);--field:light-dark(#7d6473,#b59dab);--act:light-dark(#8a1a5b,#ff9fd0);--onact:light-dark(#ffffff,#33061f);--press:light-dark(#f6dcea,#5a2c49);--hall:light-dark(#7d1652,#5f0f40);--mat:light-dark(#8a1a5b,#701349);--ok:light-dark(#2f5f00,#c9ee4c);--okbg:light-dark(#e6f6c4e6,#c9ee4c1f);--w:light-dark(#8f3200,#ffc49b);--wbg:light-dark(#ffe6cfe6,#ff9d4233);--err:light-dark(#b3160b,#ffb0a5);--bar:light-dark(#ffffffeb,#2c1524f0);--p1:light-dark(#e4f4a8,#2d350c);--p2:light-dark(#f8cfe3,#4a1235);--p3:light-dark(#ddd2ff,#271d4f);--shade:light-dark(#6b1f4a24,#0000003d);--sun:#c9ee4c;--night:#221018;--g1:#9a2468;--g2:#5f0f40;--onhall:#fbe6f1}
+/* Teal and orange, as in version 1. */
+[data-look=teal]{--bg:light-dark(#eaf6f5,#071a1a);--solid:light-dark(#ffffff,#14302f);--edge:light-dark(#ffffffd9,#ffffff2e);--card:light-dark(#ffffffeb,#143030eb);--ink:light-dark(#13211f,#eef5f3);--soft:light-dark(#354644,#c6d6d3);--line:light-dark(#1f4a472e,#ffffff2b);--field:light-dark(#566865,#9fb3ae);--act:light-dark(#005a5c,#7ee3df);--onact:light-dark(#ffffff,#05201f);--press:light-dark(#c9ebe8,#2a5352);--hall:light-dark(#005a5c,#0a4a4c);--mat:light-dark(#006f72,#0b5658);--ok:light-dark(#005a5c,#7ee3df);--okbg:light-dark(#d3f1eecc,#7ee3df1f);--w:light-dark(#8a3200,#ffc49b);--wbg:light-dark(#ffe6cfd9,#ff9d4233);--err:light-dark(#b3160b,#ffb0a5);--bar:light-dark(#ffffffeb,#0f2b2bf0);--p1:light-dark(#ffd0a1,#43230a);--p2:light-dark(#9ce3de,#063f3f);--p3:light-dark(#bcd7ff,#10294a);--shade:light-dark(#0b4a4824,#0000003d);--sun:#ff9d42;--night:#13211f;--g1:#00797a;--g2:#004648;--onhall:#e0f3f2}
+/* Court green and yellow. */
+[data-look=green]{--bg:light-dark(#eff8f1,#08170f);--solid:light-dark(#ffffff,#15311f);--edge:light-dark(#ffffffd9,#ffffff2e);--card:light-dark(#ffffffeb,#15311feb);--ink:light-dark(#10231a,#eef6f0);--soft:light-dark(#37493f,#c6d8cc);--line:light-dark(#1f4a332e,#ffffff2b);--field:light-dark(#586a60,#9fb5a7);--act:light-dark(#0a5f38,#83e5ae);--onact:light-dark(#ffffff,#04200f);--press:light-dark(#cdeed9,#2a543b);--hall:light-dark(#0a5f38,#0b4a2d);--mat:light-dark(#0b7344,#0c5834);--ok:light-dark(#0a5f38,#83e5ae);--okbg:light-dark(#d5f3dfcc,#83e5ae1f);--w:light-dark(#8a3200,#ffc49b);--wbg:light-dark(#ffe9c9e6,#ff9d4233);--err:light-dark(#b3160b,#ffb0a5);--bar:light-dark(#ffffffeb,#102b1bf0);--p1:light-dark(#ffeb9c,#3a300a);--p2:light-dark(#a8e6c0,#0a3f26);--p3:light-dark(#c3e4ff,#10304a);--shade:light-dark(#0b4a2d24,#0000003d);--sun:#ffd23f;--night:#10231a;--g1:#0d7d4a;--g2:#064a2b;--onhall:#e2f5e9}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* The member's own choice wins over the device */
+:root[data-mode=light]{color-scheme:light!important}
+html{scroll-padding:1rem 0 11rem}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.125rem/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;overflow-wrap:break-word}
+h1,h2,h3,p,ul,ol,dl,dd,fieldset,legend{margin:0;padding:0}ul{list-style:none}fieldset{border:0}
+b{font-weight:600}
+h1,h2,h3,.big,dd,.brand,#splash{font-family:Nunito,"Nunito Sans",system-ui,sans-serif}
+h1,h2,h3,.big{font-weight:900;line-height:1.2}
+h1{font-size:2rem}h1:focus{outline:0}h2{font-size:1.25rem}h3{font-size:1.125rem}
+.big{font-size:2.25rem;font-variant-numeric:tabular-nums}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:3rem;border:2px solid var(--field);background:var(--card);border-radius:.875rem;padding:.5rem 1rem;font-weight:600}
+button:hover,button:active{background:var(--press)}
+:focus-visible{outline:3px solid var(--act);outline-offset:3px}
+.hall :focus-visible,#proto :focus-visible{outline-color:#fff}
+#proto{background:var(--night);color:#fff;font-size:.875rem}
+#proto summary{max-width:480px;margin:auto;padding:.5rem 1.125rem;cursor:pointer;min-height:2.25rem}
+#proto div{max-width:480px;margin:auto;padding:0 1rem .75rem;display:flex;flex-wrap:wrap;gap:.5rem}
+#proto button{border-color:#8595b1;background:none;padding:.25rem .75rem}
+#proto button[aria-pressed=true]{background:#fff;color:var(--night)}
+#app{max-width:480px;margin:0 auto;padding-bottom:calc(var(--nav) + 1.5rem)}
+#app.out{padding:0}
+header{padding:1.25rem 1.125rem 0}
+header p,.soft{color:var(--soft)}
+.back{border:0;padding:0 .75rem 0 0;margin:-.5rem 0 .25rem;color:var(--act);background:none}
+main{padding:1.25rem 1.125rem;display:grid;gap:1.25rem}
+main section,main fieldset{display:grid;gap:.75rem}
+legend{margin-bottom:.75rem}
+.hall{background:var(--hall);color:#fff}
+.hall p,.hall dt{color:var(--onhall)}
+.hi{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.hi>button{padding:0;border:0;background:none;border-radius:50%;flex:none}.hi .av{width:3.5rem;height:3.5rem}
+.turn{display:flex;align-items:center;gap:.25rem;flex:none;font-weight:600}
+.turn button{width:3rem;padding:0;border:0;background:none;color:var(--act);font-size:1.75rem}
+.turn [aria-disabled]{opacity:.45;cursor:default}
+.track{display:flex;gap:.75rem;margin:0 -1.125rem;padding:0 1.125rem;scroll-padding:0 1.125rem;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.track::-webkit-scrollbar{display:none}
+.track li{flex:0 0 90%;scroll-snap-align:start;background:var(--card);border-radius:1.25rem;overflow:hidden;display:grid;grid-template-rows:auto 1fr}
+.track.one li{flex-basis:100%}
+.track .hall{padding:1rem 1.125rem .5rem}
+.track h3{font-size:1.625rem}
+.who{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;border-radius:.75rem;background:none;padding:.5rem 0;color:#fff;margin-top:.25rem}
+.who:hover,.who:active{background:var(--mat)}
+.who::after{content:"";width:.55rem;height:.55rem;border:solid #fff;border-width:3px 3px 0 0;transform:rotate(45deg);margin:0 .4rem;flex:none}
+.track .info{padding:1rem 1.125rem 1.125rem;display:grid;gap:.75rem;align-content:space-between}
+.track .stack .av{width:2.2rem;height:2.2rem;box-shadow:0 0 0 3px var(--hall)}
+.facts{gap:.35rem}.facts div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 .75rem;align-items:baseline}
+.facts dd{font-size:1.1875rem}
+.info p{font-size:1rem}
+.total{border-top:1px solid var(--line);padding-top:.6rem;margin-top:.25rem}.total dt{color:var(--ink);font-weight:600}.total dd{font-size:1.75rem}
+.state{min-height:3.5rem;display:grid;place-items:center;font-weight:700;color:var(--ok);background:var(--okbg);border-radius:.875rem}
+.card.due{background:var(--wbg)}.due b{font-size:1.1875rem}
+.brand{display:flex;align-items:center;gap:.6rem;font-weight:700}
+.brand>svg{width:1.9rem;flex:none}
+.brand button{margin-left:auto;padding:0;border:0;background:none;border-radius:50%}
+.go{background:var(--sun);color:var(--night);border-color:var(--sun);width:100%;min-height:3.5rem;font-size:1.125rem}
+.go:hover,.go:active{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.hall .go{background:var(--sun);color:var(--night);border-color:var(--sun)}
+.hall .go:hover,.hall .go:active{background:#fff;border-color:#fff}
+.hall .wide{background:none;border-color:#ffffffa6;color:#fff}
+.hall .wide:hover{background:var(--mat)}
+.wide{width:100%}
+.card,.list,.box{background:var(--card);border-radius:1.25rem;padding:1rem 1.125rem}
+.card{display:block;width:100%;text-align:left;border:0;font-weight:400}
+section.card,.box{display:grid;gap:.75rem}
+button.card[data-go]{padding-right:2.5rem;position:relative}
+button.card[data-go]::after{content:"";position:absolute;right:1.25rem;top:50%;width:.55rem;height:.55rem;border:solid var(--act);border-width:3px 3px 0 0;transform:translateY(-50%) rotate(45deg)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:.25rem .75rem}
+.start-row{justify-content:start}
+.wrap{flex-wrap:wrap}
+.tag{font-weight:600;color:var(--ok)}
+.tag.w{color:var(--w)}.tag.n{color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem}
+.chips button[aria-pressed=true]{background:var(--act);border-color:var(--act);color:var(--onact)}
+.badge{display:inline-block;border-radius:.5rem;padding:.1rem .55rem;background:var(--press);color:var(--ink);font-size:.9375rem;font-weight:600}
+.hall .badge{background:#fff;color:var(--g2)}
+.note{background:var(--wbg);border-radius:1.25rem;padding:1rem 1.125rem}
+.note.ok{background:var(--okbg)}
+.note .row{margin-top:.75rem;justify-content:start;flex-wrap:wrap}
+.list{padding-block:.25rem}
+.list:empty{display:none}
+.list>*{padding:.875rem 0}.list>*+*{border-top:1px solid var(--line)}
+.list>.row{flex-wrap:wrap}.list>.row>.row{flex-wrap:wrap}
+.list>button{display:flex;width:100%;border:0;border-radius:0;background:none;text-align:left;align-items:center;gap:.75rem;font-weight:400}
+dl{display:grid;gap:.75rem}
+dt{color:var(--soft)}dd{font-weight:700;font-size:1.25rem;line-height:1.25}
+.pair{grid-template-columns:repeat(auto-fit,minmax(8rem,1fr))}
+.bar{display:flex;height:.625rem;border-radius:1rem;overflow:hidden;background:var(--line);margin-top:.6rem}
+.bar i{background:var(--act)}.bar i+i{background:repeating-linear-gradient(115deg,var(--act) 0 4px,var(--card) 4px 8px)}
+.full .bar i{background:var(--ok)}
+.av{width:3rem;height:3rem;border-radius:50%;flex:none;display:block}
+.stack{display:flex;align-items:center;flex-wrap:wrap}
+.stack .av{width:2.6rem;height:2.6rem;box-shadow:0 0 0 3px var(--hall);margin-right:-.5rem}
+.box .stack .av{box-shadow:0 0 0 3px var(--card)}
+.stack b{margin-left:1.1rem}
+.cal .row button{width:3rem;padding:0;border:0;font-size:1.5rem;color:var(--act)}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:0 -.5rem;text-align:center;row-gap:.15rem}
+.grid>span{font-size:.875rem;color:var(--soft);padding:.25rem 0}
+.grid button{border:0;padding:0;background:none;min-height:3.1rem;font-weight:400;border-radius:.75rem;display:grid;place-items:center;position:relative}
+.grid button:hover{background:var(--press)}
+.grid button:disabled{color:var(--soft);opacity:.55;cursor:default;background:none}
+.grid i{font-style:normal;width:2.3rem;height:2.3rem;display:grid;place-items:center;border-radius:50%}
+.grid [aria-current] i{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px;font-weight:700}
+.k-in i{background:var(--act);color:var(--onact);font-weight:700}
+.k-up i{box-shadow:inset 0 0 0 2px var(--act);font-weight:700}
+.k-yes i{background:var(--okbg);color:var(--ok);font-weight:700}
+.k-past i{background:var(--line);font-weight:600}
+.k-off i{text-decoration:line-through;background:var(--wbg);color:var(--w)}
+.grid button.k-yes::after{content:"✓";position:absolute;right:.1rem;top:-.05rem;font-size:.8125rem;font-weight:700;color:var(--ok)}
+.grid button[aria-pressed=true]{background:var(--press);box-shadow:inset 0 0 0 3px var(--ink)}
+.key{display:flex;flex-wrap:wrap;gap:.35rem 1rem;font-size:.9375rem;color:var(--soft)}
+.key span{display:flex;align-items:center;gap:.4rem}
+.key i{width:1.1rem;height:1.1rem;border-radius:50%;display:inline-grid;place-items:center;font-style:normal;font-size:.75rem}
+.court{position:relative;background:var(--mat);padding:.75rem .25rem;color:#fff}
+.court>svg{position:absolute;inset:0;width:100%;height:100%}
+.court ul{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(4.3rem,1fr));gap:.6rem 0}
+.court li{display:grid;justify-items:center;gap:.2rem;font-size:.9375rem;font-weight:600;line-height:1.25;text-align:center}
+.court li svg{width:3.4rem;height:3.4rem}
+.court li span{white-space:nowrap;background:var(--mat);padding:0 .35rem;border-radius:.4rem;max-width:100%}
+.court .me span{background:#fff;color:var(--g2)}
+.court .me svg{box-shadow:0 0 0 4px #fff}
+.frame{background:var(--hall);padding:.6rem;border-radius:1.25rem}
+details.box{display:block;padding-block:.5rem}
+.edit{display:grid;gap:1.75rem;padding:.75rem 0 .75rem}
+details.box summary{cursor:pointer;font-weight:600;min-height:2.75rem;display:list-item;align-content:center}
+nav{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);z-index:2;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav div{max-width:480px;margin:auto;display:flex;min-height:var(--nav)}
+nav a{flex:1;position:relative;display:grid;justify-items:center;align-content:center;gap:.15rem;color:var(--soft);text-decoration:none;font-size:min(.875rem,3.5vw);font-weight:600}
+nav a svg{width:3.25rem;height:1.9rem;padding:.2rem 0;border-radius:1rem}
+nav a[aria-current]{color:var(--act)}
+nav a[aria-current] svg{background:var(--act);color:var(--onact)}
+.dot{position:absolute;top:.35rem;left:calc(50% + .6rem);min-width:1.4rem;text-align:center;padding:0 .3rem;border-radius:1rem;background:#b3160b;color:#fff;font-size:.8125rem;line-height:1.4rem}
+.act{position:sticky;bottom:var(--nav);z-index:1;margin:0 -1.125rem;padding:.75rem 1.125rem;background:var(--bg)}
+.act:has(.note){position:static}
+@media(max-height:560px){.act{position:static}}
+label{display:grid;gap:.35rem;font-weight:600}
+input{width:100%;min-height:3.25rem;border:2px solid var(--field);border-radius:.875rem;padding:.5rem .875rem;background:var(--card)}
+input[aria-invalid]{border-color:var(--err)}
+.code{font-size:1.75rem;letter-spacing:.3em;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:1rem .75rem}
+.step{display:flex;align-items:center;justify-content:space-between;gap:.75rem}
+.step div{display:flex;align-items:center;gap:.5rem}.step output{min-width:2.5rem;text-align:center;font-weight:700;font-size:1.375rem}
+.step button{width:3rem;padding:0;font-size:1.375rem}
+.pick{display:flex;align-items:center;gap:.75rem;min-height:3rem;font-weight:400}
+.pick input,.faces input{accent-color:var(--act)}
+.pick input{width:1.5rem;height:1.5rem;min-height:0;flex:none;margin:0}
+.faces{display:grid;grid-template-columns:repeat(auto-fill,minmax(4.6rem,1fr));gap:.75rem}
+.faces label{position:relative;justify-items:center;cursor:pointer}
+.faces input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;opacity:0;cursor:pointer}
+.faces .av,.faces i{width:4.4rem;height:4.4rem;border-radius:50%}
+.faces i{width:3rem;height:3rem;display:block}
+.faces input:checked+*{box-shadow:0 0 0 3px var(--card),0 0 0 7px var(--act)}
+.faces input:focus-visible+*{outline:3px solid var(--ink);outline-offset:8px}
+.hero-av{display:grid;justify-items:center;text-align:center;gap:.5rem;padding:1.5rem 1.125rem;border-radius:0 0 1.75rem 1.75rem}
+.hero-av .av{width:8.5rem;height:8.5rem;box-shadow:0 0 0 5px #fff}
+.hero-av .chips{justify-content:center}.hero-av{gap:.75rem}
+#err{color:var(--err);font-weight:600}#err:empty{display:none}
+dialog{border:0;border-radius:1.5rem;padding:1.5rem;width:min(26rem,calc(100% - 2rem));background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0a1220cc}
+dialog>div{display:grid;gap:1rem}
+dialog ol{padding-left:1.5rem}
+#toast{pointer-events:none;position:fixed;z-index:3;left:50%;bottom:calc(var(--nav) + 5.5rem);transform:translateX(-50%);width:max-content;max-width:min(27rem,calc(100% - 2rem));background:var(--ink);color:var(--bg);border-radius:.875rem;padding:.75rem 1rem;font-weight:600}
+#toast:empty{display:none}
+body:not(:has(.act)) #toast{bottom:calc(var(--nav) + 1rem)}
+.fine{padding:0 1.125rem;font-size:.9375rem}
+.start{min-height:calc(100dvh - 2.25rem);display:grid;grid-template-rows:auto 1fr auto;gap:1rem;overflow:hidden;padding:1.25rem 1.125rem 1.5rem;position:relative}
+.start>.lines{position:absolute;inset:auto;left:-20%;top:4rem;width:140%;opacity:.28}
+.team{display:flex;justify-content:center;align-items:center;position:relative}
+.team .av{width:min(38vw,11rem);height:auto;aspect-ratio:1;margin:0 -.6rem;box-shadow:0 0 0 6px var(--hall)}
+.team .av:nth-child(2){width:min(46vw,13.5rem);z-index:1}
+.start h1{font-size:2.375rem}
+.start>div:last-child{display:grid;gap:1rem;position:relative}
+#splash{position:fixed;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;gap:1.25rem;font-size:1.875rem;font-weight:700;letter-spacing:-.02em}
+#splash svg{width:8rem;animation:drop .6s cubic-bezier(.2,1.2,.4,1) both}
+#splash.go-out{opacity:0;transition:opacity .25s}
+@keyframes drop{from{transform:translateY(-6rem) rotate(-30deg);opacity:0}}
+.land svg{animation:land .45s ease-out}
+@keyframes land{from{transform:translateY(-2.5rem) scale(1.3);opacity:0}}
+/* ---- Panels are clear and calm. Only things that float over the page, the bottom bar and pop-ups, are glass. That keeps old phones smooth. */
+html{background:var(--bg)}body{background:none}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(60vmax 50vmax at 105% -5%,var(--p1) 0,transparent 70%),radial-gradient(70vmax 60vmax at -20% 25%,var(--p2) 0,transparent 70%),radial-gradient(60vmax 60vmax at 110% 85%,var(--p3) 0,transparent 70%)}
+.card,.list,.box,.note,.track li,.hero-av{border:1px solid var(--edge);box-shadow:0 8px 24px var(--shade);background-clip:padding-box}
+.card,.list,.box,.track li,.hero-av{background-color:var(--card)}
+.track{padding-block:.25rem 1.5rem;margin-bottom:-.75rem}
+.track .hall{padding:1.125rem 1.125rem 1rem}
+.hall .fill i{background:#ffffff40}.hall .fill .on{background:#fff}.track .hall .fit{color:#fff;margin-top:.5rem}
+.hi>div{display:grid;justify-items:start}
+.playing{border:0;background:none;padding:0;min-height:2.75rem;text-align:left;font-weight:400;color:var(--soft)}
+.playing b{color:var(--act);text-decoration:underline;text-underline-offset:4px}.playing:hover{background:none}
+
+.box .stack .av{box-shadow:0 0 0 3px var(--solid)}
+.go{box-shadow:0 6px 16px var(--shade)}
+.go:hover,.go:active{color:var(--bg)}
+button{transition:transform .15s}button:active{transform:scale(.97)}
+.grid button:active{transform:none}
+nav{inset:auto .75rem calc(.6rem + env(safe-area-inset-bottom,0px));max-width:30rem;margin:auto;padding:0;border:1px solid var(--edge);border-radius:1.6rem;background:var(--bar);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);box-shadow:0 8px 28px var(--shade)}
+nav div{min-height:4.5rem}
+.act{background:none;padding-block:0;pointer-events:none}.act>*{pointer-events:auto}.act .wide{background:var(--solid);box-shadow:0 6px 16px #00000029}
+dialog{background:var(--solid);border:1px solid var(--edge)}dialog::backdrop{background:#0a0a0fa6;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.hall{background:linear-gradient(160deg,var(--g1),var(--g2))}
+.frame{background:linear-gradient(160deg,var(--g1),var(--g2));box-shadow:0 8px 24px var(--shade)}
+.hero-av{margin:1rem 1.125rem 0;border-radius:1.75rem}
+.faces input:checked+*{box-shadow:0 0 0 3px var(--solid),0 0 0 7px var(--act)}
+/* Places filled. The words below say if that is enough to play */
+.fill{display:flex;gap:.25rem;position:relative}
+.fill i{flex:1;height:.7rem;border-radius:.35rem;background:var(--line)}
+.fill .on{background:var(--act)}.fill .new{animation:pop .5s .55s backwards}
+.fit{font-weight:600}
+/* Club money: tap a part to see it */
+.rally{position:relative;padding-top:2.1rem}
+.rally .bar{height:.9rem;margin:0}.rally .bar i{transition:opacity .2s;opacity:.35}.rally .bar .sel{opacity:1}
+.rally .bar i:nth-child(3){background:var(--w)}.rally .bar i:nth-child(4){background:var(--field)}
+.rally>svg{position:absolute;top:0;width:2.1rem;margin-left:-1.1rem}
+.keep{font-weight:600;text-wrap:balance}.pact{display:grid;gap:.6rem}
+.parts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.4rem}
+.parts button{padding:.4rem .2rem;font-size:.9375rem;line-height:1.2;border-color:transparent;background:none}
+.parts button[aria-pressed=true]{border-color:var(--act);background:var(--solid)}
+.season button{display:block;width:100%;text-align:left;border:0;background:none;padding:.5rem 0}
+/* Calendar markers */
+.grid{row-gap:.3rem}.grid button{min-height:3.5rem;align-content:center;gap:.05rem}
+.grid i,.k-in i,.k-up i,.k-yes i,.k-past i{width:auto;height:auto;background:none;box-shadow:none;color:inherit;border-radius:0;line-height:1.3}
+.grid .k-off i{background:none;text-decoration:line-through}
+.key s{font-weight:600;color:var(--w)}
+.grid button.k-yes::after{content:none}
+.mk{width:1.45rem;height:1.45rem;display:block}
+.grid button.k-in{background:var(--act);color:var(--onact)}
+.grid button.k-up{background:var(--solid);color:var(--act)}
+.grid button.k-yes{background:var(--okbg);color:var(--ok)}
+.grid button.k-past,.grid button.k-off{background:var(--line);color:var(--ink)}
+.grid button.k-off{color:var(--w)}
+.grid button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+.grid button[aria-pressed=true]:not([class*=k-]){background:var(--press)}
+.ptr{width:1.45rem;height:1.45rem;display:block}
+.drop{animation:hit .55s cubic-bezier(.3,1.3,.5,1)}
+.box:has(>.cal),.box:has(.grid){scroll-margin-top:.75rem}
+.key .mk{width:1.7rem;height:1.7rem;padding:.2rem;border-radius:.45rem}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.looks{gap:1rem}.look{display:block;background:var(--card);border:2px solid var(--line);border-radius:1.25rem;padding:.75rem;cursor:pointer}
+.look:has(:checked){border-color:var(--act)}.look .pick{padding:.25rem .25rem 0}
+.mini{display:block;background:var(--bg);border-radius:.875rem;overflow:hidden;padding-bottom:.75rem}
+.mini .hall{display:block;padding:.875rem 1rem;border-radius:0}.mini .hall i{display:block;height:.4rem;width:60%;margin-top:.5rem;border-radius:1rem;background:#fff}
+.mini em{display:block;margin:.75rem .75rem 0;padding:.5rem;border-radius:.75rem;background:var(--sun);color:var(--night);font-style:normal;font-weight:700;text-align:center}
+/* ---- Layout. Phone first, then two columns on a tablet, then a side menu on a laptop. */
+.cols{display:contents}
+nav .brand{display:none}
+nav a svg{max-width:100%}
+.turn button,.cal .row button,.step button{flex:none}
+@media(min-width:48rem){
+#app{max-width:58rem}
+header,main{padding-inline:2rem}
+main:not(.flow,.tiles,:has(.cols)),header:has(+main:not(.flow,.tiles,:has(.cols))){max-width:44rem}
+#app.out:not(:has(.start)){max-width:34rem;padding-top:4vh}
+#app:has(.start){max-width:none}
+.court ul{grid-template-columns:repeat(auto-fit,minmax(max(4.9rem,22%),1fr))}
+.fine{padding-inline:2rem}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto auto auto 1fr;gap:1.25rem;align-items:start}
+.cols>*{grid-column:2}.cols>.tall{grid-column:1;grid-row:1/6}
+.flow{display:block;columns:2;column-gap:1.25rem}.flow>*{break-inside:avoid;margin-bottom:1.25rem}
+.flow>section{display:grid}
+.looks{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,18rem),1fr));gap:1.25rem;align-items:start}.tiles>*{height:100%}
+.track{margin-inline:-2rem;padding-inline:2rem;scroll-padding:0 2rem}
+.track li,.track.one li{flex-basis:calc(50% - .375rem)}
+.hero-av{margin-inline:2rem}
+.act{position:static}
+#toast{bottom:calc(var(--nav) + 1rem)!important}
+.start{grid-template:auto 1fr/1fr 1fr;align-items:center;padding:2rem 6vw;column-gap:4vw}
+.start .brand{grid-column:1/-1}.start>div:last-child{grid-column:1;grid-row:2}.start .team{grid-column:2;grid-row:2}
+.start h1{font-size:3rem}.start .go{max-width:22rem}
+.start .team .av{width:min(17vw,12rem)}.start .team .av:nth-child(2){width:min(22vw,16rem)}
+.start>.lines{left:auto;right:-6%;top:12%;width:62%}
+#proto summary,#proto div{max-width:none}
+}
+/* Cards that all fit need no arrows */
+@media(min-width:48rem) and (max-width:63.99rem){section:has(.track):not(:has(.track li:nth-child(3))) .turn{display:none}}
+@media(min-width:64rem){
+:root{--nav:0rem}
+body:not(:has(#app.out)){display:grid;grid-template-columns:16rem minmax(0,1fr);align-content:start}
+#proto{grid-column:1/-1}
+#app{grid-column:2;grid-row:2;width:100%;max-width:72rem;margin:0}
+nav{grid-column:1;grid-row:2;position:sticky;top:1rem;inset-inline:auto;bottom:auto;align-self:start;width:auto;max-width:none;margin:1rem 0 1rem 1rem;padding:1.25rem .75rem;max-height:calc(100dvh - 2rem);overflow-y:auto}
+nav .brand{display:flex;padding:0 .75rem 1.25rem;font-size:1.125rem}
+nav div{flex-direction:column;gap:.35rem;max-width:none;min-height:0}
+nav a{flex:none;grid-auto-flow:column;justify-content:start;align-items:center;gap:.75rem;min-height:3.25rem;padding:0 .75rem;border-radius:.875rem;font-size:1.0625rem}
+nav a svg,nav a[aria-current] svg{width:2rem;background:none}
+nav a:hover{background:var(--press)}
+nav a[aria-current]{background:var(--act);color:var(--onact)}
+.dot{position:static}
+.track li,.track.one li{flex-basis:calc((100% - 1.5rem)/3)}
+.track:has(li:last-child:nth-child(-n+2)) li{flex-basis:calc(50% - .375rem)}
+section:has(.track):not(:has(.track li:nth-child(4))) .turn{display:none}
+.court li svg{width:4rem;height:4rem}
+}
+/* Motion: short, once, and only when something changed */
+.enter main>*,.enter .cols>*,.enter .hero-av{animation:rise .4s ease-out backwards}
+.enter main>:nth-child(2){animation-delay:.06s}.enter main>:nth-child(3){animation-delay:.12s}.enter main>:nth-child(n+4){animation-delay:.18s}
+.enter .bar i{animation:grow .7s .25s ease-out backwards}.enter .fill .on{animation:pop .35s calc(.2s + var(--i)*.05s) backwards}
+.enter .rally>svg{animation:fly .8s .25s ease-out backwards}
+@keyframes rise{from{transform:translateY(1.25rem);opacity:0}}
+@keyframes grow{from{width:0}}
+@keyframes pop{from{transform:scaleY(0)}}
+@keyframes fly{from{left:0;transform:translateY(-.6rem) rotate(-40deg)}}
+@keyframes hit{from{transform:translateY(-3rem) rotate(-50deg);opacity:0}}
+#fly{position:fixed;z-index:8;width:3rem;pointer-events:none;left:0;top:0}
+#splash .hit{position:relative;width:13rem;height:11rem}
+#splash .hit svg{position:absolute;animation:none}
+#splash .bat{width:7.5rem;left:.5rem;bottom:0;transform-origin:20% 95%;animation:swing .5s .15s ease-in-out backwards!important}
+#splash .hit svg:last-child{width:4.5rem;right:.25rem;top:0;animation:shot .5s .4s ease-out backwards!important}
+@keyframes swing{0%{transform:rotate(-55deg)}70%{transform:rotate(14deg)}}
+@keyframes shot{from{transform:translate(-4rem,3.5rem) scale(.6)}}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){:root{--card:var(--solid)}nav{background:var(--solid);-webkit-backdrop-filter:none;backdrop-filter:none}body::before{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="splash" class="hall" role="img" aria-label="Shuttle Strikers is opening" hidden></div>
+<details id="proto"><summary>Prototype controls</summary><div id="pc"></div></details>
+<div id="app"></div>
+<nav id="nav" aria-label="Main"><p class="brand" id="logo"></p><div id="tabs"></div></nav>
+<dialog id="dlg" aria-labelledby="dt"><div id="db"></div></dialog>
+<div id="toast" aria-live="polite"></div>
+<script>
+{
+// Throwaway prototype: sample data, nothing is saved, no real rules enforced.
+const ADMIN = 'Admin', EVERYONE = ['Admin','Player 1','Player 2','Player 3','Player 4','Player 5','Player 6','Player 7','Player 8','Player 9'];
+const I = () => S.organiser ? ADMIN : 'Player 1';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const eur = c => '€' + (c / 100).toFixed(2);
+const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const toDate = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const day = d => `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`;
+
+const SAMPLE = () => ({
+  auth: false, size: 100, mode: 'default', email: 'player1@example.com', month: '2027-01', day: '',
+  look: { 'Admin': [1, 0], 'Player 2': [0, 1], 'Player 3': [4, 2], 'Player 4': [5, 3], 'Player 5': [3, 4], 'Player 1': [2, 5], 'Player 6': [7, 1], 'Player 7': [6, 0], 'Player 8': [8, 2], 'Player 9': [9, 3] },
+  tags: ['Club member', 'Guest', 'Beginner', 'Coach'], invited: ['Player 10'],
+  has: { 'Admin': ['Club member', 'Coach'], 'Player 2': ['Club member'], 'Player 3': ['Club member'], 'Player 4': ['Guest'], 'Player 1': ['Club member'], 'Player 6': ['Beginner'], 'Player 7': ['Club member'] },
+  colour: 'berry', hide: {}, organiser: false, after: false, asked: false, hideInstall: false, nextId: 4,
+  sessions: [
+    { id: 1, date: '2027-01-09', dl: '2027-01-08T18:00', from: '10:00', to: '12:00', court: 'Court 2', cost: 3000, shut: 600, min: 4, max: 8, status: 'open', wait: [], out: [], in: ['Admin','Player 2','Player 3','Player 4','Player 5'], pre: {} },
+    { id: 2, date: '2027-01-12', dl: '2027-01-11T18:00', from: '09:30', to: '11:30', court: 'Court 1', cost: 3000, shut: 600, min: 4, max: 8, status: 'open', wait: [], out: [], in: ['Admin','Player 4','Player 1'], pre: {} },
+    { id: 3, date: '2027-01-16', dl: '2027-01-15T18:00', from: '10:00', to: '12:00', court: 'Court 2', cost: 3000, shut: 600, min: 4, max: 8, status: 'open', wait: ['Player 9'], out: [], in: ['Admin','Player 2','Player 3','Player 4','Player 5','Player 6','Player 7','Player 8'], pre: {} }
+  ],
+  past: [
+    { id: 11, date: '2027-01-05', from: '09:30', to: '11:30', court: 'Court 1', cost: 3000, shut: 600, stage: 'who', pre: { 'Player 2': 600, 'Player 4': 600 }, people: [['Admin',1],['Player 2',1],['Player 4',1],['Player 5',0],['Player 1',1]].map(([n, c]) => ({ n, came: !!c, pay: 'owes', cents: 0 })) },
+    { id: 12, date: '2027-01-02', from: '10:00', to: '12:00', court: 'Court 2', cost: 3000, shut: 600, stage: 'collect', people: [['Admin',1,'paid'],['Player 2',1,'paid'],['Player 3',1,'said'],['Player 4',1,'paid'],['Player 1',1,'owes'],['Player 5',0,'owes']].map(([n, c, pay]) => ({ n, came: !!c, pay, cents: 500 })), link: 'revolut.me/sample-link' },
+    { id: 13, date: '2026-12-29', from: '09:30', to: '11:30', court: 'Court 1', cost: 3000, shut: 600, stage: 'collect', people: ['Admin','Player 2','Player 4','Player 3','Player 1'].map(n => ({ n, came: true, pay: 'paid', cents: 600 })) },
+    { id: 14, date: '2026-12-22', from: '09:30', to: '11:30', court: 'Court 1', cost: 0, shut: 0, stage: 'cancelled', people: [] },
+    { id: 15, date: '2026-12-19', from: '10:00', to: '12:00', court: 'Court 2', cost: 3000, shut: 600, stage: 'collect', people: ['Admin','Player 2','Player 3','Player 4','Player 7','Player 8'].map(n => ({ n, came: true, pay: 'paid', cents: 500 })) },
+    { id: 16, date: '2026-12-12', from: '10:00', to: '12:00', court: 'Court 2', cost: 3000, shut: 600, stage: 'collect', people: ['Admin','Player 1','Player 5','Player 4','Player 6'].map(n => ({ n, came: true, pay: 'paid', cents: 600 })) }
+  ],
+  refunds: [], link: 'revolut.me/sample-link',
+  updates: {
+    'Player 1': [{ t: 'Admin asked you to pay €5.00 for Sat 2 Jan', w: 'Sun 3 Jan', go: 'payments', fresh: 1 }, { t: "You're in for Tue 12 Jan, 9:30 AM", w: 'Wed 6 Jan', go: 'session-2' }],
+    'Admin': [{ t: 'Player 3 says they paid €5.00 for Sat 2 Jan', w: 'Thu 7 Jan', go: 'collect-12', fresh: 1 }]
+  },
+  form: { src: '2027-01-12', touched: false, open: false, date: '2027-01-19', month: '2027-01', from: '09:30', mins: 120, custom: false, dd: '2027-01-18', dt: '18:00', court: 'Court 1', cost: '24.00', shut: '6.00', min: 4, max: 8 }
+});
+let S = SAMPLE();
+
+const now = () => new Date(2027, 0, 8, S.after ? 18 : 16, S.after ? 5 : 0);
+const deadline = s => new Date(s.dl);
+const t12 = d => { const h = d.getHours(), m = d.getMinutes(); return `${h % 12 || 12}${m ? ':' + String(m).padStart(2, '0') : ''}\u00a0${h < 12 ? 'AM' : 'PM'}`; };
+const tm = v => { const [h, m] = v.split(':').map(Number); return h === 12 && !m ? '12 noon' : t12(new Date(2027, 0, 1, h, m)); };
+const dayBefore = v => { const d = toDate(v); d.setDate(d.getDate() - 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const locked = s => now() >= deadline(s);
+const by = s => `${day(deadline(s))}, ${t12(deadline(s))}`;
+// Splits cents so the parts always add up to the total.
+const split = (total, n) => Array.from({ length: n }, (_, i) => Math.floor(total / n) + (i < total % n ? 1 : 0));
+const about = (s, n) => eur(Math.ceil(s.cost / Math.max(n, 1)));
+const find = id => S.sessions.find(s => s.id === +id);
+const findPast = id => S.past.find(p => p.id === +id);
+const mine = () => S.past.filter(p => p.stage === 'collect').flatMap(p => p.people.filter(x => x.n === I()).map(x => ({ ...x, p })));
+const owed = p => p.people.filter(x => x.pay === 'owes' || x.pay === 'said').reduce((a, x) => a + x.cents, 0);
+const tell = (names, t, go) => names.forEach(n => (S.updates[n] ??= []).unshift({ t, w: day(now()), go, fresh: 1 }));
+// Shares are rounded up, so nobody is quoted less than they end up paying. Once a game is on, the real number counts, not the minimum.
+const least = s => s.status === 'on' ? 1 : s.min;
+const est = s => Math.ceil(s.cost / Math.max(least(s), s.in.length));
+const share = x => x.share ?? x.cents;
+const count = s => {
+  const st = s.people ? s.people.map(x => x.pay) : s.in.map(n => n === ADMIN ? 'paid' : s.pre[n]?.st || 'owes');
+  const c = k => st.filter(v => v === k).length;
+  return { paid: c('paid'), said: c('said'), owes: c('owes'), all: c('paid') + c('said') + c('owes') };
+};
+// Everyone sees the numbers. Only the admin sees the names.
+const tally = s => {
+  const c = count(s); if (!c.all) return '';
+  return `<div><div class="row wrap"><b>${c.paid === c.all ? 'Everyone has paid' : `${c.paid} of ${c.all} paid`}</b><span class="soft">${[c.said && `${c.said} being checked`, c.owes && `${c.owes} to pay`].filter(Boolean).join(', ')}</span></div>${tube(c.paid, c.said, c.all)}</div>`;
+};
+const refund = (n, cents, why, check = false) => { S.refunds.push({ n, cents, why, check, done: false }); tell([n], `${why} ${ADMIN} will ${check ? 'check your payment and send it back' : `send back ${eur(cents)}`}`, 'payments'); tell([ADMIN], `${check ? 'Check, then refund' : 'Refund'} ${n} ${eur(cents)}. ${why}`, 'organise'); };
+const fresh = () => (S.updates[I()] || []).filter(u => u.fresh).length;
+// Only Revolut links are accepted, so nobody can post a look-alike page.
+const revolut = v => { try { const u = new URL(/^https?:/i.test(v) ? v : 'https://' + v); return u.protocol === 'https:' && /^(revolut\.me|([a-z0-9-]+\.)?revolut\.com)$/.test(u.hostname) && u.pathname.length > 1 ? u.host + u.pathname : ''; } catch { return ''; } };
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+
+function tag(s) {
+  if (s.status === 'cancelled') return '<span class="tag w">Cancelled</span>';
+  if (s.out.includes(I())) return "<span class=\"tag w\">Can't come</span>";
+  if (s.in.includes(I())) return `<span class="tag">✓ You're in</span>`;
+  if (s.wait.includes(I())) return `<span class="tag n">Waiting, number ${s.wait.indexOf(I()) + 1}</span>`;
+  return s.in.length >= s.max ? '<span class="tag n">Full</span>' : '<span class="tag n">Not answered</span>';
+}
+
+// The logo: a simple shuttlecock.
+const shuttle = () => `<svg viewBox="-34 -40 68 82" aria-hidden="true"><g transform="rotate(24)"><path d="M-10 14-27-22Q-26-33-17-31L-4 13ZM10 14 27-22Q26-33 17-31L4 13Z" fill="#cfe0ff"/><path d="M-6 14-12-30Q0-42 12-30L6 14Z" fill="#fff"/><path d="M-13 14H13V22A13 13 0 0 1-13 22Z" fill="#ffd23f"/><path d="M-15 8Q0 2 15 8" fill="none" stroke="#ff6b4a" stroke-width="4"/></g></svg>`;
+// Court lines in perspective, used as quiet decoration.
+const LINES = '<svg class="lines" viewBox="0 0 400 260" aria-hidden="true"><path d="M110 10H290L396 250H4ZM128 10 28 250M272 10 372 250M89 58H311M52 142H348M200 10V58M200 142V250" fill="none" stroke="#fff" stroke-width="4"/></svg>';
+// Avatars: ten players, each holding a racket. Drawn, never photos, so no picture of a member is stored.
+const SKIN = ['#8d5a3b', '#f6cfb0', '#f0c39c', '#c98f66', '#f9d8c0', '#edbb95', '#fbdcc6', '#a86f4a', '#6f4530', '#d9a37b'];
+const COLOURS = [['Coral', '#ff8a6b'], ['Sky', '#8cc8ff'], ['Mint', '#7fdcb0'], ['Sun', '#ffd23f'], ['Lilac', '#cdb2f5'], ['Sand', '#e8d3b0']];
+const SHIRT = ['#123f96', '#b3301c', '#1f2a3d', '#0b6340', '#7a2e6d', '#ffffff', '#123f96', '#d9480f', '#ffd23f', '#1f2a3d'];
+const CHARS = [
+  ['Short black hair', c => cap('#1d1a1c')], ['Long red hair', c => fringe('#b4481f'), 'M23 46Q21 22 44 22T65 46V74H23Z', '#b4481f'],
+  ['Black hair in a bun', c => cap('#17151a'), 'M44 6A9 9 0 1 1 43.9 6Z', '#17151a'], ['Curly brown hair', c => [[28, 34], [35, 26], [45, 23], [55, 27], [61, 35]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="8" fill="#4a2c1c"/>`).join('')],
+  ['Blonde ponytail', c => cap('#e0a93a'), 'M27 30Q8 30 10 58 17 60 20 50 22 42 29 42Z', '#e0a93a'], ['Brown hair and glasses', c => cap('#6b4226') + GLASS],
+  ['Grey hair and beard', c => cap('#aab0b8') + '<path d="M26 49Q27 67 44 67T62 49Q57 57 51 55H37Q31 57 26 49Z" fill="#aab0b8"/>'], ['Headscarf', c => '<path d="M23 50Q20 23 44 23T65 50Q66 70 44 74 22 70 23 50ZM44 31Q30 32 30 47T44 64 58 47 44 31Z" fill="#0e7c86" fill-rule="evenodd"/>'],
+  ['Bald with glasses', c => GLASS], ['Turban and beard', c => '<path d="M25 51Q27 68 44 68T63 51Q57 58 51 56H37Q31 58 25 51Z" fill="#241a17"/><path d="M23 41Q20 17 44 17T65 41Q54 30 44 34 34 30 23 41Z" fill="#d9480f"/><path d="M28 30Q42 21 60 32M34 22Q46 20 62 34" fill="none" stroke="#a83408" stroke-width="2"/>']
+];
+const cap = c => `<path d="M25 47Q21 23 44 23T63 47Q61 38 55 35 42 39 32 35 27 39 25 47Z" fill="${c}"/>`;
+const fringe = c => `<path d="M25 46Q26 25 44 25T63 46Q58 40 50 33 40 41 25 46Z" fill="${c}"/>`;
+const GLASS = '<path d="M30 43H41V50H30ZM47 43H58V50H47ZM41 45H47" fill="none" stroke="#121722" stroke-width="2" stroke-linejoin="round"/>';
+const face = ([c, b]) => { const [, hair, back, bc] = CHARS[c], sk = SKIN[c], sh = SHIRT[c];
+  return `<svg class="av" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="${COLOURS[b][1]}"/><g fill="none" stroke="#121722"><path d="M72 66 77 45" stroke-width="3.5"/><g transform="rotate(14 80 28)"><ellipse cx="80" cy="28" rx="11.5" ry="15.5" fill="#ffffffb0" stroke-width="3"/><path d="M74 16V40M80 13V43M86 16V40M69.5 22H90.5M69 28H91M69.5 34H90.5" stroke-width=".7"/></g></g>${back ? `<path d="${back}" fill="${bc}"/>` : ''}
+  <path d="M16 92Q18 73 38 71H50Q60 72 64 78L69 68 78 72Q74 90 66 95 58 100 50 100 28 100 16 92Z" fill="${sh}"/><path d="M69 69 71 62Q75 59 79 63L78 72Z" fill="${sk}"/><path d="M37 60H51V72Q44 79 37 72Z" fill="${sk}"/><path d="M37 66Q44 71 51 66V63H37Z" fill="#00000022"/>
+  <ellipse cx="44" cy="46" rx="18" ry="20" fill="${sk}"/>${hair()}<circle cx="37" cy="47" r="2" fill="#121722"/><circle cx="51" cy="47" r="2" fill="#121722"/><path d="M38 55Q44 60.5 50 55" fill="none" stroke="#121722" stroke-width="2.2" stroke-linecap="round"/></svg>`; };
+const av = n => face(S.look[n] || [0, 0]);
+// A member can hide their tags. Admins and the member still see them.
+const badges = n => (S.organiser || n === I() || !S.hide[n] ? S.has[n] || [] : []).map(t => `<span class="badge">${esc(t)}</span>`).join(' ');
+const stack = (names, text) => `<div class="stack">${names.slice(0, 5).map(av).join('')}<b>${text}</b></div>`;
+// Payment progress: solid is paid, striped is being checked. The words beside it say the same.
+const tube = (full, half, total) => `<div class="bar" aria-hidden="true"><i style="width:${100 * full / total}%"></i><i style="width:${100 * half / total}%"></i></div>`;
+
+// ---- Club money. Counts games already charged. Excused shares are money the club will not get back.
+const money = ps => ps.reduce((a, p) => { p.people.forEach(x => { const early = x.pay === 'paid' ? 0 : x.pre || 0; a.paid += x.pay === 'paid' ? share(x) : early; if (x.pay !== 'paid') a[x.pay] += share(x) - early; }); a.total += p.cost; return a; }, { total: 0, paid: 0, said: 0, owes: 0, excused: 0 });
+let part = 'paid'; // which part of the club money bar is shown
+const charged = () => S.past.filter(p => p.stage === 'collect');
+// Admins only, until members agree to share club totals.
+// "To collect" is one figure everywhere: money owed plus money being checked. Excused money is a loss, so it is kept apart.
+function meter(label) {
+  if (!S.organiser) return '';
+  const m = money(charged()); if (!m.total) return '';
+  const due = m.owes + m.said, full = m.paid === m.total, pc = v => 100 * v / m.total;
+  const parts = [['paid', 'Paid', m.paid], ['due', 'To collect', due], ...(m.excused ? [['loss', 'Not charged', m.excused]] : [])], [shown, , sum] = parts.find(p => p[0] === part) || parts[0];
+  return `<section class="box meter ${full ? 'full' : ''}" aria-labelledby="mt"><div class="row wrap"><h2 id="mt">Club money</h2><b class="tag ${full ? '' : 'w'}">${full ? '✓ Fully paid' : due ? `${eur(due)} to collect` : `${eur(m.excused)} loss`}</b></div>
+    <div class="rally" aria-hidden="true">${shuttle().replace('<svg', `<svg style="left:${Math.max(4, Math.min(96, pc(m.paid)))}%"`)}<div class="bar">${[['paid', m.paid], ['due', m.said], ['due', m.owes], ['loss', m.excused]].map(([k, v]) => `<i class="${k === shown ? 'sel' : ''}" style="width:${pc(v)}%"></i>`).join('')}</div></div>
+    <div class="parts" role="group" aria-label="Show part of club money">${parts.map(([k, l]) => `<button id="part-${k}" data-do="part" data-v="${k}" aria-pressed="${k === shown}">${l}</button>`).join('')}</div>
+    <p aria-live="polite"><b>${eur(sum)}</b> of ${eur(m.total)}${shown === 'due' && m.said ? `, ${eur(m.said)} of it being checked` : ''}</p>${label ? '<p class="soft">Only admins see this</p>' : ''}</section>`;
+}
+
+const BAT = '<ellipse cx="15" cy="9" rx="6" ry="7" transform="rotate(35 15 9)"/><path d="M10.5 15 4 22M11.5 5l7 8M15 3.5l4.5 5M10.5 9l5.5 6M18 4l-7 8M20 7.5l-7 7.5"/>';
+const BIRD = '<path d="M8 15 4.5 5 9 3.5 12 5l3-1.5L19.5 5 16 15ZM9 3.5 10.5 15M15 3.5 13.5 15"/><path d="M8 16.5h8a4 4.5 0 0 1-8 0Z" fill="currentColor"/>';
+// Racket: your games, coming or past. Shuttle: a game you could join. Net: a past game without you. A cancelled date is crossed out.
+const MARKS = { in: BAT, yes: BAT, up: BIRD, past: '<path d="M3 5V21M21 5V21M3 7H21M3 11H21M3 15H21M7.5 7V15M12 7V15M16.5 7V15"/>' };
+const mk = (k, x = '') => `<svg class="mk ${x}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MARKS[k]}</svg>`;
+let drop = false; // true for one draw, so the shuttle lands on the date just chosen
+
+// ---- Calendar, shared by the Games screen and the new game form
+const LONG = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const on = date => [...S.sessions, ...S.past].filter(g => g.date === date).sort((a, b) => a.from.localeCompare(b.from));
+// What one game means to the person looking: [style, words]
+function mark(g) {
+  if (g.status === 'cancelled' || g.stage === 'cancelled') return ['off', 'cancelled'];
+  if (g.people) { const x = g.people.find(x => x.n === I()); return g.stage === 'who' ? (x ? ['yes', 'you said yes, attendance not recorded yet'] : ['past', 'you were not in']) : x?.came ? ['yes', 'you played'] : ['past', x ? "you said yes but didn't come" : 'you were not in']; }
+  return g.in.includes(I()) ? ['in', g.out.includes(I()) ? "you said you can't come" : "you're in"] : ['up', g.wait.includes(I()) ? "you're on the waiting list" : g.in.length >= g.max ? 'full' : 'open to join'];
+}
+function calendar(month, sel, act, from = '') {
+  const [y, m] = month.split('-').map(Number), lead = (new Date(y, m - 1, 1).getDay() + 6) % 7, today = iso(now());
+  return `<div class="cal"><div class="row"><button id="${act}-prev" data-do="month" data-w="${act}" data-v="-1" aria-label="Previous month">‹</button><h2 aria-live="polite">${LONG[m - 1]} ${y}</h2><button id="${act}-next" data-do="month" data-w="${act}" data-v="1" aria-label="Next month">›</button></div>
+  <div class="grid">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((d, i) => `<span aria-hidden="true" ${i ? '' : `style="grid-column:1"`}>${d}</span>`).join('')}${Array.from({ length: new Date(y, m, 0).getDate() }, (_, i) => {
+    const d = iso(new Date(y, m - 1, i + 1)), g = on(d), ks = g.map(mark), k = ks.find(k => k[0] === 'in' || k[0] === 'yes') || ks.find(k => k[0] !== 'off') || ks[0];
+    return `<button id="${act}-${d}" data-do="${act}" data-v="${d}" class="${k ? 'k-' + k[0] : ''}" ${i ? '' : `style="grid-column:${lead + 1}"`} ${d === today ? 'aria-current="date"' : ''} ${from && d < from ? 'disabled' : ''} aria-pressed="${d === sel}" aria-label="${day(toDate(d))}${g.map(g => `, game at ${tm(g.from)}, ${mark(g)[1]}`).join('')}"><i>${i + 1}</i>${k && MARKS[k[0]] ? mk(k[0], d === sel && drop ? 'drop' : '') : d === sel ? `<span class="ptr ${drop ? 'drop' : ''}">${shuttle()}</span>` : ''}</button>`; }).join('')}</div></div>`;
+}
+const key = month => `<div class="key">${[['in', 'Your games', 'background:var(--act);color:var(--onact)'], ['up', 'Coming up', 'background:var(--solid);color:var(--act)'], ['past', 'Other past games', 'background:var(--line);color:var(--ink)']].map(([k, l, c]) => `<span>${mk(k).replace('<svg', `<svg style="${c}"`)}${l}</span>`).join('')}${S.past.concat(S.sessions).some(g => g.date.startsWith(month) && mark(g)[0] === 'off') ? '<span><s>12</s>Cancelled</span>' : ''}</div>`;
+// What happened, or will happen, on the chosen day
+function dayPanel(d) {
+  const g = on(d), title = `<h2>${day(toDate(d))}</h2>`;
+  if (!g.length) return `<section class="box" id="panel">${title}<p>No game on this day.</p>${S.organiser && d >= iso(now()) ? `<button class="wide" data-do="newOn" data-v="${d}">Add a game</button>` : ''}</section>`;
+  return `<section class="box" id="panel">${title}${g.map(g => {
+    const where = `<p class="soft">${tm(g.from)} to ${tm(g.to)}, ${esc(g.court)}</p>`, k = mark(g), say = `<p class="tag ${k[0] === 'yes' || k[0] === 'in' ? '' : k[0] === 'off' ? 'w' : 'n'}">${k[1][0].toUpperCase() + k[1].slice(1)}</p>`;
+    if (k[0] === 'off') return where + say + '<p>Nobody was charged.</p>';
+    if (!g.people) return where + say + stack(g.in, `${g.in.length} of ${g.max} in`) + `<button class="wide" data-go="session-${g.id}">Open this game</button>`;
+    const x = g.people.find(x => x.n === I()), came = g.people.filter(x => x.came);
+    return where + say + stack(g.people.map(x => x.n), `${g.people.length} said yes`) + (x && g.stage === 'collect' ? `<div class="row"><span>Your share <b>${eur(share(x))}</b></span>${payTag(x)}</div>` : '')
+      + (S.organiser ? (g.stage === 'collect' ? `<p>${came.length} of ${g.people.length} came</p>` : '') + `<button class="wide" data-go="${g.stage}-${g.id}">${g.stage === 'who' ? 'Record who came' : 'See payments'}</button>` : x?.pay === 'owes' && g.stage === 'collect' ? '<button class="wide" data-go="payments">Go to payment</button>' : ''); }).join('')}</section>`;
+}
+// The court is the attendance list. Line positions follow a real 13.4 by 6.1 metre court.
+function court(s) {
+  const L = 'M0 46H1340M0 564H1340M76 0V610M1264 0V610M472 0V610M868 0V610M0 305H472M868 305H1340';
+  return `<div class="frame"><div class="court"><svg viewBox="0 0 1340 610" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#fff" vector-effect="non-scaling-stroke"><path d="${L}" stroke-width="1.5" opacity=".5" vector-effect="non-scaling-stroke"/><path d="M0 0H1340V610H0Z" stroke-width="4" vector-effect="non-scaling-stroke"/><path d="M670 0V610" stroke-width="3" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/></g></svg>
+  <ul role="list" aria-label="Players">${Array.from({ length: s.max }, (_, i) => { const n = s.in[i], me = n === I(); return n
+    ? `<li class="${me ? 'me' : ''} ${me && landing ? 'land' : ''}">${av(n)}<span>${me ? 'You' : esc(n)}</span></li>`
+    : `<li aria-hidden="true"><svg viewBox="-25 -25 50 50"><circle r="21" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 4"/></svg><span>Free</span></li>`; }).join('')}</ul></div></div>`;
+}
+// Installing. Android offers its own prompt, iPhone needs the steps. Hidden once the app is installed.
+let offer = null;
+const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); offer = e; });
+if ('serviceWorker' in navigator && isSecureContext && location.protocol.startsWith('http') && top === self) navigator.serviceWorker.register('sw.js').catch(() => {});
+let slide = 0; // which upcoming game is in view
+let landing = false; // true for one draw, so your marker drops onto the court
+const ICON = {
+  sessions: '<rect x="6" y="7" width="20" height="19" rx="4"/><path d="M6 13h20M11 4v5M21 4v5M12 19l3 3 5-5"/>',
+  payments: '<circle cx="16" cy="16" r="11"/><path d="M20.5 12a5.5 5.5 0 1 0 0 8M9 14.5h8M9 17.5h7"/>',
+  updates: '<path d="M6 23q3-3 3-9a7 7 0 0 1 14 0q0 6 3 9ZM13 27q3 2.5 6 0"/>',
+  me: '<circle cx="16" cy="11" r="5"/><path d="M6 27q1-9 10-9t10 9"/>',
+  organise: '<rect x="7" y="6" width="18" height="22" rx="3"/><path d="M12 6V4h8v2M12 14l2 2 3-3M12 22h8M20 15h1"/>'
+};
+
+const head = (title, sub = '', back = '') => `<header>${back ? `<button class="back" data-go="${back}">← Back</button>` : ''}<h1 tabindex="-1">${title}</h1>${sub ? `<p>${sub}</p>` : ''}</header>`;
+const terms = (s, n, inn) => `<dl class="pair"><div><dt>${inn ? 'You pay about' : 'If you play, about'}</dt><dd>${about(s, n)}</dd></div><div><dt>${locked(s) ? 'Free leaving ended' : 'Free to leave until'}</dt><dd>${by(s)}</dd></div></dl>`;
+const enough = s => s.status === 'on' ? '✓ Going ahead' : s.in.length < s.min ? `Needs ${s.min - s.in.length} more to play` : '✓ Enough to play';
+// One block per place.
+const fill = s => `<div class="fill" aria-hidden="true">${Array.from({ length: s.max }, (_, i) => `<i style="--i:${i}" class="${i < s.in.length ? 'on' : ''} ${landing && i === s.in.length - 1 ? 'new' : ''}"></i>`).join('')}</div><p class="fit">${enough(s)}</p>`;
+// The commitment line. It sits by the button on cards and by the cost on the game page, so nobody joins without seeing it.
+const keep = (s, wait) => locked(s) ? (wait ? '' : '<p class="keep">Free leaving has ended, so you pay if you join.</p>')
+  : `<p class="keep">${wait ? 'If you get a place, leave' : 'Leave'} after ${DAYS[deadline(s).getDay()]} ${t12(deadline(s))} and you still pay.</p>`;
+const facts = (s, n, inn) => terms(s, n, inn).replace('class="pair"', 'class="facts"');
+const players = (s, inn) => Math.max(least(s), inn ? s.in.length : Math.min(s.in.length + 1, s.max));
+
+function paybox(s, inn) {
+  if (!s.in.length || !locked(s)) return !inn || I() === ADMIN ? '' : `<section class="card"><h2>Payments</h2><p>You can pay from ${by(s)}, once the number of players is known.</p></section>`;
+  const x = s.pre[I()];
+  const mineBox = !inn || I() === ADMIN ? '' : x
+    ? `<p>${x.st === 'paid' ? `<b>✓ You've paid ${eur(x.cents)}.</b> If your share drops, you get the difference back.` : `<b>${ADMIN} is checking your ${eur(x.cents)}.</b>`}</p>`
+    : `<p>Pay now, or wait until after the game.</p><button class="wide" data-do="payEarly" data-id="${s.id}">Pay ${eur(est(s))} now</button>`;
+  return `<section class="card"><h2>Payments</h2>${tally(s)}${mineBox}</section>`;
+}
+
+const V = {
+  welcome() {
+    return `<div class="start hall">${LINES}<div class="brand">${shuttle()}Shuttle Strikers</div><div class="team">${face([0, 1])}${face([2, 3])}${face([1, 2])}</div><div><h1 tabindex="-1">Your badminton club, in one place</h1><p>See every game, join in one tap and settle your share.</p><button class="go" data-go="signin">Sign in with email</button><p>Members only. New here? Ask the admin for an invite.</p></div></div>`;
+  },
+  signin() {
+    return head('Sign in', "We'll email you a 6-digit code. There is no password to remember.", 'welcome') + `<main><label for="f-email">Email address<input id="f-email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" value="${esc(S.email)}"></label><p id="err" role="alert"></p>
+      <button class="go" data-do="sendCode">Email me a code</button><p class="soft">We keep your name, email, games and payments, and you can delete them at any time.</p><p class="soft">Prototype: keep the sample address. Nothing is sent or saved.</p></main>`;
+  },
+  code() {
+    return head('Check your email', `If ${esc(S.email)} is in the club, a code is on its way.`, 'signin') + `<main><label for="f-code">6-digit code<input id="f-code" class="code" inputmode="numeric" autocomplete="one-time-code"></label><p id="err" role="alert"></p>
+      <button class="go" data-do="checkCode">Sign in</button><p class="soft">You can paste the code. Prototype: any 6 digits work.</p>
+      <section><h2>No email yet?</h2><p>Check your spam folder, then try again.</p><button class="wide" data-do="resend">Send a new code</button></section></main>`;
+  },
+  avatar() {
+    const [c, b] = S.look[I()], first = !S.auth;
+    return head(first ? `Welcome, ${I()}` : 'Your avatar', 'This is how others see you on court.', first ? '' : 'me') + `<main><div class="hero-av" style="padding:.5rem">${av(I())}</div>
+      <fieldset><legend><h2>Character</h2></legend><div class="faces">${CHARS.map(([l], i) => `<label for="char${i}"><input type="radio" name="char" id="char${i}" value="${i}" aria-label="${l}" ${i === c ? 'checked' : ''}>${face([i, b])}</label>`).join('')}</div></fieldset>
+      <fieldset><legend><h2>Background</h2></legend><div class="faces">${COLOURS.map(([l, h], i) => `<label for="col${i}"><input type="radio" name="col" id="col${i}" value="${i}" ${i === b ? 'checked' : ''}><i style="background:${h}"></i>${l}</label>`).join('')}</div></fieldset>
+      <button class="go" ${first ? 'data-do="enter">Go to games' : 'data-go="me">Done'}</button></main>`;
+  },
+  sessions() {
+    const debt = mine().filter(x => x.pay === 'owes').reduce((a, x) => a + x.cents, 0);
+    const next = [...S.sessions].filter(s => s.status !== 'cancelled').sort((a, b) => (a.date + a.from).localeCompare(b.date + b.from)), many = next.length > 1;
+    slide = Math.max(0, Math.min(slide, next.length - 1));
+    const month = S.past.filter(p => p.date.startsWith(S.month) && p.stage !== 'cancelled'), me = month.filter(p => p.stage === 'collect' && p.people.some(x => x.n === I() && x.came)).length, soon = next.filter(s => s.date.startsWith(S.month)).length;
+    const mineNext = next.filter(s => s.in.includes(I()) && !s.out.includes(I())), owe = mine().filter(x => x.pay === 'owes');
+    return `<header class="hi"><div><h1 tabindex="-1">Hi ${I()}</h1>${mineNext.length ? `<button class="playing" data-go="session-${mineNext[0].id}">You're playing <b>${day(toDate(mineNext[0].date))}, ${tm(mineNext[0].from)}</b>${mineNext.length > 1 ? ` and ${mineNext.length - 1} more` : ''}</button>` : '<p>You have no games coming up yet</p>'}</div><button data-go="me" aria-label="Your profile">${av(I())}</button></header><main>
+      ${debt ? `<button class="card due" data-go="payments"><b>You owe ${eur(debt)}</b><br><span>${owe.length === 1 ? 'For ' + day(toDate(owe[0].p.date)) : `For ${owe.length} games`}. Tap to pay</span></button>` : ''}
+      <section><div class="row wrap"><h2>${next.length ? 'Next games' : 'No games planned'}</h2>${many ? `<div class="turn"><button id="sl-0" data-do="slide" data-v="-1" aria-label="Previous game" ${slide ? '' : 'aria-disabled="true"'}>‹</button><span id="pos" aria-live="polite">${slide + 1} of ${next.length}</span><button id="sl-1" data-do="slide" data-v="1" aria-label="Next game" ${slide < next.length - 1 ? '' : 'aria-disabled="true"'}>›</button></div>` : ''}</div>
+      <ul class="track ${many ? '' : 'one'}" id="track" role="list" aria-label="Upcoming games">${next.map(s => {
+        const inn = s.in.includes(I()), wait = s.wait.includes(I()), out = s.out.includes(I()), full = s.in.length >= s.max;
+        return `<li id="game-${s.id}"><div class="hall"><h3>${day(toDate(s.date))}</h3><p>${tm(s.from)} to ${tm(s.to)}, ${esc(s.court)}</p><button class="who" id="see-${s.id}" data-go="session-${s.id}">${stack(s.in, `${s.in.length} of ${s.max} in`)}</button>${fill(s)}</div>
+          <div class="info">${facts(s, players(s, inn), inn)}
+          ${out ? "<p class=\"state\">You said you can't come</p>" : inn ? "<p class=\"state\">✓ You're in</p>" : wait ? `<p class="state">Waiting, number ${s.wait.indexOf(I()) + 1}</p>` : full ? `<div class="pact">${keep(s, 1)}<button class="wide" id="wl-${s.id}" data-do="wait" data-id="${s.id}">Full. Join the waiting list</button></div>` : `<div class="pact">${keep(s)}<button class="go" id="in-${s.id}" data-do="join" data-id="${s.id}">Join this game</button></div>`}</div></li>`; }).join('')}</ul></section>
+      <div class="cols"><section class="box tall">${calendar(S.month, S.day, 'day')}${key(S.month)}<p><b>${plural(month.length, 'past game')}, ${soon} coming up.</b> You played ${me} this month.</p></section>
+      ${S.day ? dayPanel(S.day) : '<p class="soft">Tap a date to see what happened or what is planned.</p>'}
+      ${meter(1)}
+      ${S.hideInstall || installed ? '' : `<section class="note ok"><h2>Get reminders</h2><p>Add the app to your Home Screen to allow notifications.</p><div class="row"><button data-do="install">Show me how</button><button data-do="hideInstall">Not now</button></div></section>`}</div>
+    </main>`;
+  },
+  me() {
+    const past = S.past.filter(p => p.stage === 'collect').flatMap(p => p.people.filter(x => x.n === I())), row = (l, d) => `<button data-do="${d}">${l}</button>`;
+    return `<div class="hero-av">${av(I())}<h1 tabindex="-1">${I()}</h1><div class="chips">${badges(I())}</div><button class="wide" style="width:auto" data-go="avatar">Change avatar</button></div><main class="flow">
+      <section class="box"><dl class="pair"><div><dt>Games played</dt><dd>${past.filter(x => x.came).length}</dd></div><div><dt>Coming up</dt><dd>${S.sessions.filter(s => s.in.includes(I()) && !s.out.includes(I()) && s.status !== 'cancelled').length}</dd></div></dl></section>
+      <section class="box season"><h2>Your season</h2><p class="soft">Tap a month to open it in the calendar.</p>${[...new Set(charged().map(p => p.date.slice(0, 7)))].sort().reverse().map(k => { const g = charged().filter(p => p.date.startsWith(k)), n = g.filter(p => p.people.some(x => x.n === I() && x.came)).length; return `<button data-do="season" data-v="${k}"><span class="row wrap"><b>${LONG[+k.slice(5) - 1]} ${k.slice(0, 4)}</b><span>${n} of ${plural(g.length, 'game')}</span></span>${tube(n, 0, g.length)}</button>`; }).join('')}</section>
+      ${(S.has[I()] || []).length ? `<section class="box"><h2>Your tags</h2><label class="pick" for="showtags"><input type="checkbox" id="showtags" name="showtags" ${S.hide[I()] ? '' : 'checked'}>Show my tags to other players</label></section>` : ''}
+      <section class="box"><h2 id="ts">Text size</h2><div role="radiogroup" aria-labelledby="ts">${[[100, 'Standard'], [115, 'Large'], [130, 'Largest']].map(([v, l]) => `<label class="pick" for="size${v}"><input type="radio" name="size" id="size${v}" value="${v}" ${S.size === v ? 'checked' : ''}>${l}</label>`).join('')}</div></section>
+      <section class="box"><h2 id="ms">Display</h2><div role="radiogroup" aria-labelledby="ms" style="display:grid;gap:.75rem">${[['default', 'Default', 'Light or dark, same as your device'], ['light', 'Light', 'Always light']].map(([v, l, sub]) => `<label class="pick" for="mode-${v}"><input type="radio" name="mode" id="mode-${v}" value="${v}" ${S.mode === v ? 'checked' : ''}><span>${l}<br><span class="soft">${sub}</span></span></label>`).join('')}</div></section>
+
+      <section><h2>Your account</h2><div class="list">${row('Download my data', 'myData')}${row('Delete my account', 'deleteMe')}${row('Sign out', 'signOut')}</div></section></main>`;
+  },
+  session(id) {
+    const s = find(id); if (!s) return V.sessions();
+    const inn = s.in.includes(I()), waiting = s.wait.includes(I()), full = s.in.length >= s.max, lock = locked(s), out = s.out.includes(I());
+    const top = head(day(toDate(s.date)), `${tm(s.from)} to ${tm(s.to)} · ${esc(s.court)}`, 'sessions');
+    if (s.status === 'cancelled') return top + `<main><div class="note"><h2>This game is cancelled</h2><p>Nobody is charged.</p></div></main>`;
+    const n = players(s, inn);
+    let action;
+    if (out) action = `<div class="note"><b>The admin knows you can't come.</b></div>`;
+    else if (inn && lock) action = `<button class="wide" data-do="cantCome" data-id="${s.id}">I can't come any more</button>`;
+    else if (inn) action = `<button class="wide" data-do="leave" data-id="${s.id}">Leave this game</button>`;
+    else if (waiting) action = `<button class="wide" data-do="unwait" data-id="${s.id}">Leave the waiting list</button>`;
+    else if (full) action = `<button class="go" data-do="wait" data-id="${s.id}">Join the waiting list</button>`;
+    else action = `<button class="go" data-do="join" data-id="${s.id}">Join this game</button>`;
+    return top + `<main><div class="cols">
+      <section class="box">${terms(s, n, inn)}${out || (inn && lock) ? '' : keep(s, !inn && (full || waiting))}<p class="soft">Court and shuttles included, if ${n} play. Final after the game.</p></section>
+      <section class="tall"><div class="row"><h2>${s.in.length} of ${s.max} in</h2>${tag(s)}</div>${fill(s)}${court(s)}
+      ${s.wait.length ? `<p class="soft">${s.wait.length === 1 ? '1 person' : s.wait.length + ' people'} on the waiting list</p>` : ''}</section>
+      ${s.in.length ? `<details class="box"><summary>Player list</summary><ul>${s.in.map(n => `<li class="row start-row" style="padding:.4rem 0">${av(n)}<div><b>${esc(n)}</b><br>${badges(n)}</div></li>`).join('')}</ul></details>` : ''}
+      ${paybox(s, inn)}
+      <div class="act">${action}</div></div></main>`;
+  },
+  payments() {
+    const m = mine(), early = I() === ADMIN ? [] : S.sessions.filter(s => s.in.includes(I()) && s.status !== 'cancelled'), back = S.refunds.filter(x => x.n === I() && !x.done), due = m.filter(x => x.pay === 'owes'), debt = due.reduce((a, x) => a + x.cents, 0);
+    return head('My payments', 'Only you and the admin can see this') + `<main class="flow">
+      <section><p>You owe</p><p class="big">${eur(debt)}</p>${debt ? '' : `<p class="soft">Nothing to pay right now.</p>`}</section>
+      ${due.map(x => `<section class="card"><div class="row"><h2>${day(toDate(x.p.date))}</h2><b>${eur(x.cents)}</b></div><p class="soft">${x.pre ? `Final share ${eur(share(x))}. You paid ${eur(x.pre)} early.` : 'Court and shuttles included'}</p>${tally(x.p)}
+        ${x.p.link ? `<button class="go" data-do="payNow" data-id="${x.p.id}">Pay with Revolut</button>` : `<p>Pay the admin as usual, then tell us below.</p>`}
+        <button class="wide" data-do="said" data-id="${x.p.id}">I've already paid</button></section>`).join('')}
+      ${back.map(x => `<div class="note ok"><b>${x.check ? `${ADMIN} is checking your ${eur(x.cents)}` : `${ADMIN} will send back ${eur(x.cents)}`}</b><p>${esc(x.why)}</p></div>`).join('')}
+      ${meter(1)}
+      ${early.length ? `<section><h2>Coming up</h2>${early.map(s => { const x = s.pre[I()]; if (!locked(s)) return `<div class="card row wrap"><div><b>${day(toDate(s.date))}</b><p class="soft">You can pay from ${by(s)}</p></div><b>About ${eur(est(s))}</b></div>`; return `<div class="card row wrap"><div><b>${day(toDate(s.date))}</b><p class="soft">Pay now or after the game. ${count(s).paid} of ${count(s).all} paid</p></div>${x ? payTag({ pay: x.st }) : `<button data-do="payEarly" data-id="${s.id}">Pay ${eur(est(s))}</button>`}</div>`; }).join('')}</section>` : ''}
+      <section><h2>History</h2><div class="list">${m.filter(x => x.pay !== 'owes').map(x => `<div class="row"><div><b>${day(toDate(x.p.date))}</b><p class="soft">${x.pay === 'said' ? `Waiting for the admin to confirm` : `${count(x.p).paid} of ${count(x.p).all} paid`}</p></div><div style="text-align:right"><b>${eur(share(x))}</b><br>${payTag(x)}</div></div>`).join('') || '<p class="soft">Nothing yet.</p>'}</div></section></main>`;
+  },
+  updates() {
+    const list = S.updates[I()] || [];
+    return head('Updates', 'You would get these as notifications') + `<main><section>${list.map(u => `<${u.go ? `button data-go="${u.go}"` : 'div'} class="card"><b>${esc(u.t)}</b><br><span class="soft">${u.w}</span>${u.fresh ? ' <span class="tag w">New</span>' : ''}</${u.go ? 'button' : 'div'}>`).join('') || '<p class="soft">No updates yet.</p>'}</section></main>`;
+  },
+  organise() {
+    const decide = S.sessions.filter(s => s.status === 'open' && locked(s)), open = S.sessions.filter(s => s.status === 'open' && !locked(s));
+    const who = S.past.filter(p => p.stage === 'who'), col = S.past.filter(p => p.stage === 'collect' && owed(p));
+    const pre = S.sessions.filter(s => s.status !== 'cancelled' && Object.values(s.pre).some(x => x.st === 'said')), refunds = S.refunds.filter(x => !x.done);
+    const check = S.past.filter(p => p.stage === 'collect' && p.people.some(x => x.pay === 'said'));
+    const card = (go, t, sub, lab, w) => `<button class="card" data-go="${go}"><span class="row wrap"><h3>${t}</h3><span class="tag ${w ? 'w' : ''}">${lab}</span></span><span class="soft">${sub}</span></button>`;
+    return head('Organise', 'Only admins see this') + `<main class="flow"><button class="go" data-go="new">New game</button>
+      ${decide.length + who.length + check.length + pre.length ? `<section><h2>Needs you now</h2>${decide.map(s => card('review-' + s.id, day(toDate(s.date)), `${s.in.length} in, minimum ${s.min}`, 'Go or cancel?', 1)).join('')}${who.map(p => card('who-' + p.id, day(toDate(p.date)), `${p.people.length} confirmed`, 'Who came?', 1)).join('')}${check.map(p => card('collect-' + p.id, day(toDate(p.date)), `${p.people.filter(x => x.pay === 'said').map(x => x.n).join(', ')} said they paid`, 'Check payment', 1)).join('')}${pre.map(s => card('review-' + s.id, day(toDate(s.date)), `${Object.keys(s.pre).filter(n => s.pre[n].st === 'said').join(', ')} said they paid early`, 'Check payment', 1)).join('')}</section>` : ''}
+      ${refunds.length ? `<section><h2>Refunds to make</h2><div class="list">${S.refunds.map((x, i) => x.done ? '' : `<div class="row"><div><b>${esc(x.n)}, ${eur(x.cents)}</b><p class="soft">${esc(x.why)}</p>${x.check ? '<p><b>Not confirmed. Check Revolut first.</b></p>' : ''}</div><button data-do="refunded" data-i="${i}" aria-label="Mark ${esc(x.n)} refunded">Done</button></div>`).join('')}</div></section>` : ''}
+      ${meter()}<button class="card" data-go="overview"><b>Club overview</b><br><span class="soft">Money, turnout and costs</span></button>
+      ${col.length ? `<section><h2>To collect, by game</h2>${col.map(p => card('collect-' + p.id, day(toDate(p.date)), `${plural(p.people.filter(x => x.pay === 'owes').length, 'player')} to pay, ${p.people.filter(x => x.pay === 'said').length} being checked`, eur(owed(p)), 1)).join('')}</section>` : ''}
+      <section><h2>Open for joining</h2>${open.map(s => card('review-' + s.id, `${day(toDate(s.date))}, ${tm(s.from)}`, `${s.in.length} of ${s.max} in${s.wait.length ? `, ${s.wait.length} waiting` : ''}`, s.in.length < s.min ? `Needs ${s.min - s.in.length} more` : 'Enough to play', s.in.length < s.min)).join('') || '<p class="soft">No open games.</p>'}</section>
+      <section><h2>Club</h2><button class="card row" data-go="people"><span><b>People</b><br><span class="soft">Member tags, attendance and balances</span></span></button>
+      <button class="card row" data-go="link"><span><b>Payment link</b><br><span class="soft">${S.link ? esc(S.link) : 'Not set'}</span></span></button>
+      <button class="card row" data-go="colours"><span><b>Club colours</b><br><span class="soft">${LOOKS.find(([k]) => k === S.colour)[1]}</span></span></button></section></main>`;
+  },
+  overview() {
+    const ps = charged().sort((a, b) => b.date.localeCompare(a.date)), m = money(ps), all = ps.flatMap(p => p.people), sum = f => ps.reduce((a, p) => a + f(p), 0);
+    const debts = EVERYONE.map(n => [n, all.filter(x => x.n === n && (x.pay === 'owes' || x.pay === 'said')).reduce((a, x) => a + x.cents, 0), all.some(x => x.n === n && x.pay === 'said')]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
+    const months = [...new Set(ps.map(p => p.date.slice(0, 7)))], cell = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
+    const line = (l, x) => `<span class="row wrap"><b>${l}</b><span>${eur(x.paid)} of ${eur(x.total)}</span></span>${tube(x.paid, x.said, x.total)}`;
+    return head('Club overview', 'Games already charged', 'organise') + `<main class="flow">${meter()}
+      <section class="box"><h2>Where the money is</h2><dl class="pair">${cell('Paid', eur(m.paid))}${cell('To collect', eur(m.owes + m.said))}${cell('Not charged, a loss', eur(m.excused))}</dl></section>
+      <section class="box"><h2>To collect, by person</h2>${debts.map(([n, c, said]) => `<div class="row"><span class="row">${av(n)}<span><b>${esc(n)}</b>${said ? '<br><span class="soft">Being checked</span>' : ''}</span></span><b>${eur(c)}</b></div>`).join('') || '<p>Nobody owes anything.</p>'}</section>
+      <section class="box"><h2>Costs and turnout</h2><dl class="pair">${cell('Court fees', eur(sum(p => p.cost - p.shut)))}${cell('Shuttle fees', eur(sum(p => p.shut)))}${cell('Games played', ps.length)}${cell('Turned up', `${all.filter(x => x.came).length} of ${all.length}`)}</dl></section>
+      <section class="box"><h2>By month</h2>${months.map(k => `<div>${line(`${LONG[+k.slice(5) - 1]} ${k.slice(0, 4)}`, money(ps.filter(p => p.date.startsWith(k))))}</div>`).join('')}</section>
+      <section><h2>By game</h2>${ps.map(p => `<button class="card" data-go="collect-${p.id}">${line(day(toDate(p.date)), money([p]))}</button>`).join('')}</section></main>`;
+  },
+  review(id) {
+    const s = find(id); if (!s) return V.organise();
+    const lock = locked(s);
+    return head(day(toDate(s.date)), `${tm(s.from)} to ${tm(s.to)} · ${esc(s.court)}`, 'organise') + `<main>
+      <section><p class="big">${plural(s.in.length, 'player')}</p><p>${s.in.length < s.min ? `${s.min - s.in.length} below the minimum of ${s.min}` : `Minimum is ${s.min}`}. About ${about(s, Math.max(least(s), s.in.length))} each${s.in.length < least(s) ? ` if ${s.min} play` : ''}.</p><section class="box"><dl class="pair"><div><dt>Court fee</dt><dd>${eur(s.cost - s.shut)}</dd></div><div><dt>Shuttle fee</dt><dd>${eur(s.shut)}</dd></div></dl><p class="soft">Only admins see this. Players see one overall share.</p></section>${court(s)}
+      ${s.status === 'cancelled' ? '' : `<h2>Payments</h2>${lock ? tally(s) : `<p class="soft">Players can pay from ${by(s)}.</p>`}<div class="list">${s.in.filter(n => s.pre[n]).map(n => { const x = s.pre[n]; return `<div class="row wrap"><div><b>${esc(n)}</b><p class="soft">${eur(x.cents)} early</p></div>${x.st === 'said' ? `<div class="row"><button data-do="preSet" data-v="no" data-id="${s.id}" data-n="${esc(n)}" aria-label="Not received: ${esc(n)}">Not received</button><button data-do="preSet" data-v="paid" data-id="${s.id}" data-n="${esc(n)}" aria-label="Confirm: ${esc(n)}">Confirm</button></div>` : payTag({ pay: 'paid' })}</div>`; }).join('')}</div>`}
+      <div class="list"><div><b>Waiting list</b><p class="soft">${esc(s.wait.join(', ') || 'Nobody')}</p></div><div><b>Not answered</b><p class="soft">${esc(EVERYONE.filter(n => !s.in.includes(n) && !s.wait.includes(n)).join(', ') || 'Nobody')}</p></div>
+      <div class="row"><div><b>Deadline</b><p class="soft">${by(s)}</p></div>${s.status === 'open' && !lock ? `<button data-go="deadline-${s.id}">Change</button>` : ''}</div></div>
+      ${s.out.length ? `<div class="note"><b>Can't come: ${esc(s.out.join(', '))}</b></div>` : ''}</section>
+      ${s.status === 'on' ? `<div class="note ok"><b>✓ Going ahead.</b> Everyone has been told.</div><button class="wide" data-do="cancel" data-id="${s.id}">Cancel game</button>` : s.status === 'cancelled' ? '<div class="note"><b>Cancelled.</b> Nobody is charged.</div>' :
+      (lock ? !s.in.length ? '<div class="note"><b>Nobody joined.</b> You can cancel this game.</div>' : `<button class="go" data-do="goAhead" data-id="${s.id}">Go ahead</button>` : `<div class="note ok"><b>Decide after ${by(s)}</b><p>Players can still leave free until then.</p></div>`) + `<button class="wide" data-do="cancel" data-id="${s.id}">Cancel game</button>`}</main>`;
+  },
+  who(id) {
+    const p = findPast(id); if (!p || p.stage !== 'who') return V.organise();
+    const sh = split(p.cost, p.people.length);
+    return head('Who came?', `${day(toDate(p.date))} · tap a name to change it`, 'organise') + `<main>
+      <h2>${p.people.length} confirmed, ${p.people.filter(x => x.came).length} came</h2>
+      <section>${p.people.map((x, i) => `<button class="card row" id="w${i}" data-do="came" data-id="${p.id}" data-i="${i}" aria-pressed="${x.came}"><b>${esc(x.n)}</b><span class="tag ${x.came ? '' : 'w'}">${x.came ? '✓ Came' : "Didn't come"}</span></button>`).join('')}</section>
+      <section class="box"><h2>The bill</h2><dl class="facts"><div><dt>Court</dt><dd>${eur(p.cost - p.shut)}</dd></div><div><dt>Shuttles</dt><dd>${eur(p.shut)}</dd></div><div><dt>Shared by</dt><dd>${plural(p.people.length, 'player')}</dd></div><div class="total"><dt>Each pays</dt><dd>${eur(sh[0])}</dd></div></dl>
+      <p class="soft">${Object.keys(p.pre || {}).length ? `Already paid: ${Object.entries(p.pre).map(([n, c]) => `${n} ${eur(c)}`).join(', ')}. ` : ''}Your own share counts as paid.</p></section>
+      <div class="row note ok"><div><b>Payment link</b><p>${S.link ? esc(S.link) : 'Not set. Players pay as usual.'}</p></div><button data-go="link">Change</button></div>
+      <button class="go" data-do="charge" data-id="${p.id}">Send payment requests</button></main>`;
+  },
+  collect(id) {
+    const p = findPast(id); if (!p || p.stage !== 'collect') return V.organise();
+    const sum = k => p.people.filter(x => x.pay === k).reduce((a, x) => a + x.cents, 0), paid = p.people.reduce((a, x) => a + (x.pay === 'paid' ? share(x) : x.pre || 0), 0);
+    const group = (k, title, btns) => { const g = p.people.map((x, i) => [x, i]).filter(([x]) => x.pay === k); return g.length ? `<section><h2>${title}</h2><div class="list">${g.map(([x, i]) => `<div class="row"><div><b>${esc(x.n)}</b><p class="soft">${eur(k === 'paid' ? share(x) : x.cents)}${x.pre && k !== 'paid' ? ` more, ${eur(x.pre)} paid early` : ''}${x.came ? '' : " · didn't come"}</p></div><div class="row">${(x.cents && x.n !== ADMIN ? btns : []).map(([v, l]) => `<button data-do="pay" data-v="${v}" data-id="${p.id}" data-i="${i}" aria-label="${l}: ${esc(x.n)}">${l}</button>`).join('')}</div></div>`).join('')}</div></section>` : ''; };
+    return head('Payments', day(toDate(p.date)), 'organise') + `<main>
+      <section><p class="big">${eur(paid)} of ${eur(p.cost)}</p><p class="soft">Confirmed as received</p>${tally(p)}</section>
+      ${sum('said') ? '<div class="note"><b>Check Revolut before you confirm</b><p>The app cannot see payments, only what players tell it.</p></div>' : ''}
+      ${group('said', 'Say they paid', [['owes', 'Not received'], ['paid', 'Confirm']])}
+      ${group('owes', 'Not paid yet', [['excused', "Don't charge"], ['paid', 'Mark paid']])}
+      ${sum('owes') ? `<button class="wide" data-do="remind" data-id="${p.id}">Remind everyone who hasn't paid</button>` : ''}
+      ${group('paid', 'Paid', [['owes', 'Undo']])}${group('excused', 'Not charged', [['owes', 'Undo']])}</main>`;
+  },
+  people() {
+    const done = S.past.filter(p => p.stage === 'collect');
+    return head('People', 'Tap a person to change their tags', 'organise') + `<main class="tiles">${EVERYONE.map((n, i) => {
+      const xs = done.flatMap(p => p.people.filter(x => x.n === n)), missed = xs.filter(x => !x.came).length, o = xs.filter(x => x.pay === 'owes' || x.pay === 'said').reduce((a, x) => a + x.cents, 0);
+      return `<button class="card" data-go="person-${i}"><span class="row start-row">${av(n)}<span><b>${n}</b> ${badges(n)}<br><span class="soft">${xs.length ? `Came to ${xs.length - missed} of ${xs.length}` : 'No games yet'}</span>${o ? `<br><span class="tag w">Owes ${eur(o)}</span>` : ''}</span></span></button>`; }).join('')}
+      <section><h2>Invited, not signed in yet</h2><div class="list">${S.invited.map(n => `<div><b>${esc(n)}</b><p class="soft">You can add tags once they sign in</p></div>`).join('')}</div></section>
+      <section><h2>Club tags</h2><div class="list">${S.tags.map((t, i) => `<div class="row"><b>${esc(t)}</b><button data-do="dropTag" data-i="${i}" aria-label="Delete tag ${esc(t)}">Delete</button></div>`).join('')}</div></section></main>`;
+  },
+  person(i) {
+    const n = EVERYONE[i]; if (!n) return V.people();
+    return head(n, n === ADMIN ? 'Runs the club' : 'Member', 'people') + `<main><div class="row start-row">${av(n)}<div>${badges(n) || '<span class="soft">No tags yet</span>'}</div></div>
+      <section class="box"><h2>Tags</h2><div class="chips">${S.tags.map((t, k) => { const h = (S.has[n] || []).includes(t); return `<button id="tag${k}" data-do="tag" data-n="${n}" data-i="${k}" aria-pressed="${h}">${h ? '✓ ' : ''}${esc(t)}</button>`; }).join('')}</div></section>
+      <section class="box"><label for="f-tag">Make your own tag<input id="f-tag" maxlength="20" placeholder="Such as Doubles team" autocomplete="off"></label><p id="err" role="alert"></p><button class="wide go" data-do="newTag" data-n="${n}">Add tag to ${n}</button></section>
+      <p class="soft">Other players can see these, unless ${n} hides them.</p></main>`;
+  },
+  link() {
+    return head('Payment link', 'Players use this to pay you', 'organise') + `<main><label>Your Revolut link<input id="f-link" data-f="link" value="${esc(S.form.link ?? S.link)}" placeholder="revolut.me/your-name" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+      <p class="soft">In Revolut, copy your payment link and paste it here. It is sent with every payment request. Leave it empty if players pay another way.</p><p id="err" role="alert"></p><button class="go" data-do="saveLink">Save link</button></main>`;
+  },
+  colours() {
+    return head('Club colours', 'Everyone in the club sees the colours you choose', 'organise') + `<main><fieldset class="looks"><legend class="sr">Choose one</legend>${LOOKS.map(([k, l]) => `<label class="look" for="look-${k}"><span class="mini" data-look="${k}" aria-hidden="true"><span class="hall"><b>Sat 9 Jan</b><i></i></span><em>Join</em></span><span class="pick"><input type="radio" name="look" id="look-${k}" value="${k}" ${S.colour === k ? 'checked' : ''}><b>${l}</b></span></label>`).join('')}</fieldset></main>`;
+  },
+  deadline(id) {
+    const s = find(id); if (!s) return V.organise(); if (locked(s) || s.status !== 'open') return V.review(id);
+    const [d, t] = s.dl.split('T');
+    return head('Change deadline', day(toDate(s.date)), 'review-' + s.id) + `<main><p>Now: <b>${by(s)}</b></p><div class="two"><label>Date<input id="f-cd" type="date" value="${d}"></label><label>Time<input id="f-ct" type="time" value="${t}"></label></div>
+      <p class="soft">Everyone who is in gets told.</p><p id="err" role="alert"></p><button class="go" data-do="saveDeadline" data-id="${s.id}">Save deadline</button></main>`;
+  },
+  new() {
+    const f = S.form, F = (k, l, x = '') => `<label for="f-${k}">${l}<input id="f-${k}" data-f="${k}" value="${esc(f[k])}" ${x}></label>`, end = endOf(f), total = cents(f.cost) + cents(f.shut);
+    const chip = (k, v, l) => `<button id="c-${k}-${String(v).replace(':', '')}" data-do="set" data-k="${k}" data-v="${v}" aria-pressed="${String(f[k]) === String(v)}">${l}</button>`;
+    const step = (k, l) => `<div class="step" role="group" aria-label="${l}"><b>${l}</b><div><button id="s-${k}-0" data-do="step" data-k="${k}" data-v="-1" aria-label="Fewer">−</button><output aria-live="polite">${f[k]}</output><button id="s-${k}-1" data-do="step" data-k="${k}" data-v="1" aria-label="More">+</button></div></div>`;
+    return head('New game', '', 'organise') + `<main>
+      <div class="cols"><section class="box tall">${calendar(f.month, f.date, 'pick', iso(now()))}<p class="soft">Marked days already have a game.</p></section>
+      <section class="box"><h2>Game details</h2><p class="soft">${f.touched ? 'Changed from' : 'Copied from'} your game on ${day(toDate(f.src))}</p><dl class="facts" id="gist">${gist()}</dl></section>
+      <details class="box" id="more" ${f.open ? 'open' : ''}><summary>Change details</summary><div class="edit">
+      <section><h2>Start time</h2><div class="chips">${['09:30', '10:00', '11:00', '14:00', '19:00'].map(t => chip('from', t, tm(t))).join('')}</div><label for="f-from">Or another time<input id="f-from" data-f="from" type="time" value="${f.from}"></label>
+        <h2>How long</h2><div class="chips">${[[60, '1 hour'], [90, '1½ hours'], [120, '2 hours'], [180, '3 hours']].map(([m, l]) => chip('mins', m, l)).join('')}</div></section>
+      <section>${F('court', 'Court')}<div class="two">${F('cost', 'Court fee (€)', 'inputmode="decimal"')}${F('shut', 'Shuttle fee (€)', 'inputmode="decimal"')}</div><p id="sum" aria-live="polite">${sums()}</p></section>
+      <section><h2>Players</h2>${step('min', 'Fewest')}${step('max', 'Most')}</section>
+      <section><h2>Free to leave until</h2><div class="chips">${chip('custom', false, '6 PM the day before')}${chip('custom', true, 'Another time')}</div>${f.custom ? `<div class="two"><label for="f-dd">Date<input id="f-dd" data-f="dd" type="date" value="${f.dd}"></label><label for="f-dt">Time<input id="f-dt" data-f="dt" type="time" value="${f.dt}"></label></div>` : ''}</section>
+      </div></details><p id="err" role="alert"></p>
+      <button class="go" data-do="create">Create game</button></div></main>`;
+  }
+};
+const cents = v => { const n = Math.round(parseFloat(String(v).replace(',', '.')) * 100); return n >= 0 ? n : 0; };
+// Starts a new game from the last one on the same weekday, or the latest game if there is none.
+function copyLast() {
+  const f = S.form; if (f.touched) return;
+  const all = [...S.sessions, ...S.past].filter(g => mark(g)[0] !== 'off').sort((a, b) => b.date.localeCompare(a.date));
+  const g = all.find(g => toDate(g.date).getDay() === toDate(f.date).getDay()) || all[0]; if (!g) return;
+  const m = t => { const [h, x] = t.split(':').map(Number); return h * 60 + x; };
+  Object.assign(f, { src: g.date, from: g.from, mins: m(g.to) - m(g.from), court: g.court, cost: ((g.cost - g.shut) / 100).toFixed(2), shut: (g.shut / 100).toFixed(2), min: g.min || f.min, max: g.max || f.max });
+}
+const gist = () => { const f = S.form, c = cents(f.cost) + cents(f.shut), dl = new Date(`${f.dd}T${f.dt}`), row = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
+  return row('When', when()) + row('Where', esc(f.court) || 'Not set') + row('Players', `${f.min} to ${f.max}`) + row('Each pays', c ? `${eur(Math.ceil(c / f.max))} to ${eur(Math.ceil(c / f.min))}` : 'Not set') + row('Free to leave until', isNaN(dl) ? 'Not set' : `${day(dl)}, ${t12(dl)}`); };
+const endOf = f => { const [h, m] = f.from.split(':').map(Number), t = h * 60 + m + +f.mins; return f.from && t < 1440 ? `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}` : ''; };
+const when = () => { const f = S.form, e = endOf(f); return e ? `${day(toDate(f.date))}, ${tm(f.from)} to ${tm(e)}` : 'Choose a start time and length that end before midnight'; };
+const sums = () => { const f = S.form, t = cents(f.cost) + cents(f.shut); return `<b>Total ${eur(t)}.</b> Each player sees one share: about ${eur(Math.ceil(t / f.max))} with ${f.max} players, ${eur(Math.ceil(t / f.min))} with ${f.min}.`; };
+const payTag = x => ({ paid: '<span class="tag">✓ Paid</span>', owes: '<span class="tag w">Owes</span>', said: '<span class="tag n">Checking</span>', excused: '<span class="tag n">Not charged</span>' })[x.pay];
+
+let timer;
+const toast = t => { $('toast').textContent = t; clearTimeout(timer); timer = setTimeout(() => $('toast').textContent = '', 7000); };
+const ask = (title, body, yes, act, no = 'Go back') => {
+  $('db').innerHTML = `<h2 id="dt">${title}</h2>${body}${yes ? `<button class="go" id="dy">${yes}</button>` : ''}<button class="wide" id="dn">${no}</button>`;
+  if (yes) $('dy').onclick = () => { $('dlg').close(); act(); };
+  $('dn').onclick = () => $('dlg').close();
+  $('dlg').showModal();
+  if (no === 'Keep it') $('dn').focus(); // the safe answer first when something would be lost
+};
+
+// Shows the problem in words, marks the field and moves there.
+const fail = (msg, id) => { $('err').textContent = msg; const f = $(id), box = f.closest('details'); if (box) box.open = true; f.setAttribute('aria-invalid', 'true'); f.setAttribute('aria-describedby', 'err'); f.focus(); };
+const PROTO = t => ask(t, '<p>This is a prototype with sample data, so nothing happens here yet. The real app needs this for GDPR.</p>', '', null, 'Got it');
+
+function flyTo(a, el) {
+  if (calm || !a || !el) return;
+  const b = el.getBoundingClientRect(), f = document.createElement('div'), at = (x, y, r) => ({ transform: `translate(${x - 24}px,${y - 28}px) rotate(${r}deg)` });
+  f.id = 'fly'; f.innerHTML = shuttle(); document.body.append(f);
+  const x0 = a.left + a.width / 2, y0 = a.top, x1 = b.left + b.width / 2, y1 = b.top;
+  f.animate([at(x0, y0, -40), { ...at((x0 + x1) / 2 + 50, Math.min(y0, y1) - 60, 40), offset: .55 }, at(x1, y1, 150)], { duration: 650, easing: 'ease-in-out', fill: 'forwards' });
+  setTimeout(() => f.remove(), 700);
+}
+
+const A = {
+  sendCode() {
+    const v = $('f-email').value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return fail('Enter an email address, such as player1@example.com.', 'f-email');
+    S.email = v; location.hash = 'code';
+  },
+  resend() { toast('A new code is on its way'); },
+  checkCode() { /^\d{6}$/.test($('f-code').value.replace(/\s/g, '')) ? location.hash = 'avatar' : fail('Enter the 6 numbers from the email.', 'f-code'); },
+  slide({ v }) { const t = $('track'); t.scrollTo({ left: Math.max(0, slide + +v) * (t.children[1].offsetLeft - t.children[0].offsetLeft), behavior: calm ? 'auto' : 'smooth' }); },
+  part({ v }) { part = v; draw(); },
+  season({ v }) { S.month = v; S.day = ''; location.hash = 'sessions'; setTimeout(() => document.querySelector('.cal')?.scrollIntoView({ block: 'center' }), 60); },
+  day({ v }) { S.day = v; drop = true; draw(); drop = false; document.querySelector('.grid').closest('.box').scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }); },
+  pick({ v }) { const f = S.form, gap = Math.round((toDate(f.date) - new Date(`${f.dd}T00:00`)) / 864e5); f.date = v; if (f.custom && gap >= 0) { const d = toDate(v); d.setDate(d.getDate() - gap); f.dd = iso(d); } copyLast(); if (!S.form.custom) { S.form.dd = dayBefore(v); S.form.dt = '18:00'; } drop = true; draw(); drop = false; },
+  month({ v, w }) { const o = w === 'day' ? S : S.form, [y, m] = o.month.split('-').map(Number); o.month = iso(new Date(y, m - 1 + +v, 1)).slice(0, 7); draw(); if (!calm) document.querySelector('.grid').animate([{ transform: `translateX(${v * 2}rem)`, opacity: 0 }, {}], { duration: 260, easing: 'ease-out' }); },
+  newOn({ v }) { S.form.month = v.slice(0, 7); A.pick({ v }); location.hash = 'new'; },
+  set({ k, v }) { S.form.touched = true; S.form[k] = k === 'custom' ? v === 'true' : k === 'mins' ? +v : v; if (k === 'custom' && !S.form.custom) { S.form.dd = dayBefore(S.form.date); S.form.dt = '18:00'; } draw(); },
+  step({ k, v }) { const f = S.form, n = f[k] + +v; if (n < 2 || n > 20) return; f.touched = true; f[k] = n; if (f.min > f.max) f[k === 'min' ? 'max' : 'min'] = n; draw(); },
+  tag({ n, i }) { const t = S.tags[i], h = S.has[n] ??= []; S.has[n] = h.includes(t) ? h.filter(x => x !== t) : [...h, t]; draw(); },
+  newTag({ n }) {
+    const t = $('f-tag').value.trim().replace(/\s+/g, ' ');
+    if (!t) return fail('Type a name for the tag.', 'f-tag');
+    const same = S.tags.find(x => x.toLowerCase() === t.toLowerCase()), use = same || t;
+    if (!same) S.tags.push(t);
+    if (!(S.has[n] ??= []).includes(use)) S.has[n].push(use);
+    draw(); toast(`${n} is now tagged ${use}`);
+  },
+  dropTag({ i }) { const t = S.tags[i], k = Object.values(S.has).filter(h => h.includes(t)).length; ask(`Delete the tag ${esc(t)}?`, `<p>${k ? `It will be removed from ${k === 1 ? '1 person' : k + ' people'}.` : 'Nobody has it.'}</p>`, 'Delete tag', () => { S.tags.splice(i, 1); for (const n in S.has) S.has[n] = S.has[n].filter(x => x !== t); draw(); toast('Tag deleted'); }, 'Keep it'); },
+  enter() { S.auth = true; location.hash = 'sessions'; toast("You're signed in"); },
+  signOut() { S.auth = false; S.organiser = false; location.hash = 'welcome'; toast("You're signed out"); },
+  myData() { PROTO('Download my data'); },
+  deleteMe() { PROTO('Delete my account'); },
+  paint({ v }) { if (!S.organiser) return; S.colour = v; size(); draw(); toast('Club colours changed for everyone'); },
+  restart() { slide = 0; S = { ...SAMPLE(), colour: S.colour }; size(); $('proto').open = false; location.hash === '#welcome' ? draw(true) : location.hash = 'welcome'; splash(); },
+  join({ id }) {
+    const s = find(id), from = document.querySelector(`[data-do=join][data-id="${id}"]`)?.getBoundingClientRect(), add = () => {
+      s.in.push(I()); tell([I()], `You're in for ${day(toDate(s.date))}, ${tm(s.from)}${I() === ADMIN ? '' : `. ${locked(s) ? `Pay ${eur(est(s))} now or after the game` : `You can pay from ${by(s)}`}`}`, 'session-' + s.id); landing = true; draw(); landing = false; flyTo(from, document.querySelector(`#game-${id} .fill .new, .fill .new`)); toast("You're in");
+      const me = I(), at = location.hash, was = S;
+      if (!S.asked && !locked(s)) setTimeout(() => { if (S !== was || I() !== me || location.hash !== at || $('dlg').open) return; S.asked = true; ask('Want a reminder?', `<p>We'll remind you before ${by(s)}, so you can leave in time if plans change.</p>`, 'Yes, remind me', () => toast('Reminders are on (prototype only)'), 'Not now'); }, 1400);
+    };
+    locked(s) ? ask('Join this game?', `<p>Your share is about ${about(s, Math.max(least(s), s.in.length + 1))}. Free leaving ended ${by(s)}, so you pay even if you can't come.</p>`, 'Join this game', add) : add();
+  },
+  leave({ id }) {
+    const s = find(id), d = day(toDate(s.date)), go = () => {
+      s.in = s.in.filter(n => n !== I());
+      if (s.wait.length) { const n = s.wait.shift(); s.in.push(n); tell([n], `You got a place on ${d}`, 'session-' + s.id); }
+      tell([I()], `You left ${d}`); draw(); toast("You've left. Nothing to pay.");
+    };
+    s.wait.length ? ask('Give up your place?', '<p>The next person on the waiting list gets it straight away.</p>', 'Leave game', go, 'Stay in') : go();
+  },
+  cantCome({ id }) {
+    const s = find(id);
+    ask("Can't come?", `<p>Your share is still about ${about(s, Math.max(least(s), s.in.length))}. We'll tell the admin.</p>`, 'Tell the admin', () => { s.out.push(I()); tell([ADMIN], `${I()} can't come on ${day(toDate(s.date))}`, 'review-' + s.id); draw(); toast('The admin has been told'); });
+  },
+  wait({ id }) { const s = find(id); s.wait.push(I()); draw(); toast(`You're number ${s.wait.length} on the waiting list`); },
+  unwait({ id }) { const s = find(id); s.wait = s.wait.filter(n => n !== I()); draw(); },
+  install() { if (offer) { offer.prompt(); offer = null; return; } ask('Add to your Home Screen', '<b>iPhone</b><ol><li>Open this page in Safari</li><li>Tap Share</li><li>Tap Add to Home Screen</li></ol><b>Android</b><ol><li>Open this page in Chrome</li><li>Open the menu</li><li>Tap Add to Home screen</li></ol>', '', null, 'Got it'); },
+  hideInstall() { S.hideInstall = true; draw(); },
+  goAhead({ id }) { const s = find(id), go = () => { s.status = 'on'; tell(s.in, `${day(toDate(s.date))} is going ahead. ${plural(s.in.length, 'player')}, ${s.court}`, 'session-' + s.id); draw(); toast('Players have been told'); };
+    s.in.length < s.min ? ask(`Go ahead with ${plural(s.in.length, 'player')}?`, `<p>That is below your minimum of ${s.min}. Each share would be about ${about(s, s.in.length)}.</p>`, 'Go ahead', go) : go(); },
+  cancel({ id }) {
+    const s = find(id);
+    ask(`Cancel ${day(toDate(s.date))}?`, '<p>All players are told and nobody is charged. Check whether the venue still charges you.</p>', 'Cancel game', () => { s.status = 'cancelled'; Object.entries(s.pre).forEach(([n, x]) => refund(n, x.cents, `${day(toDate(s.date))} was cancelled.`, x.st === 'said')); s.pre = {}; tell([...s.in, ...s.wait], `${day(toDate(s.date))} is cancelled. Nobody is charged`, 'session-' + s.id); draw(); toast('Game cancelled'); }, 'Keep it');
+  },
+  came({ id, i }) { const x = findPast(id).people[i]; x.came = !x.came; draw(); },
+  charge({ id }) {
+    const p = findPast(id), sh = split(p.cost, p.people.length);
+    p.people.forEach((x, i) => {
+      const early = p.pre?.[x.n] || 0; x.share = sh[i]; x.pre = Math.min(early, sh[i]); x.cents = sh[i] - x.pre;
+      x.pay = x.n === ADMIN || x.cents === 0 ? 'paid' : 'owes';
+      if (early > sh[i]) refund(x.n, early - sh[i], `Paid ${eur(early)} early for ${day(toDate(p.date))} and the final share is ${eur(sh[i])}.`);
+    });
+    const c = count(p);
+    p.people.filter(x => x.pay === 'owes').forEach(x => tell([x.n], `Please pay ${eur(x.cents)} for ${day(toDate(p.date))}. ${c.paid} of ${c.all} have paid`, 'payments'));
+    p.stage = 'collect'; p.link = S.link;
+    location.hash = 'collect-' + id; toast('Payment requests sent');
+  },
+  pay({ id, i, v }) {
+    const p = findPast(id), x = p.people[i], was = x.pay, d = day(toDate(p.date)); x.pay = v;
+    if (v === 'paid') tell([x.n], `${ADMIN} confirmed your ${eur(x.cents)} for ${d}`, 'payments');
+    if (v === 'excused') tell([x.n], `You don't have to pay for ${d}`, 'payments');
+    if (v === 'owes' && was === 'said') tell([x.n], `${ADMIN} can't find your ${eur(x.cents)} for ${d}. Please check`, 'payments');
+    if (v === 'owes' && was !== 'said') tell([x.n], `Changed: you now owe ${eur(x.cents)} for ${d}`, 'payments');
+    draw(); toast(v === 'paid' ? `${x.n} marked as paid` : v === 'excused' ? `${x.n} won't be charged` : `${x.n} moved to not paid`);
+  },
+  remind({ id }) { const p = findPast(id), xs = p.people.filter(x => x.pay === 'owes'); xs.forEach(x => tell([x.n], `${count(p).paid} of ${count(p).all} have paid for ${day(toDate(p.date))}. You still owe ${eur(x.cents)}`, 'payments')); toast(`${plural(xs.length, 'reminder')} sent`); },
+  payNow({ id }) {
+    const p = findPast(id), x = p.people.find(x => x.n === I());
+    ask(`Pay ${eur(x.cents)} to ${ADMIN}`, `<p>The real app would now open <b>${esc(p.link)}</b> in Revolut. Pay there, then come back here.</p><p class="soft">This prototype opens nothing, so no money can move.</p>`, "I've paid", () => A.said({ id }), 'Not yet');
+  },
+  payEarly({ id }) {
+    const s = find(id); if (!locked(s)) return;
+    const c = est(s), d = day(toDate(s.date));
+    ask(`Pay ${eur(c)} to ${ADMIN}`, `<p>${S.link ? `The real app would now open <b>${esc(S.link)}</b> in Revolut. Pay there, then come back here.` : `Pay the admin as usual, then come back here.`}</p><p>If someone else joins, your share drops and you get the difference back.</p><p class="soft">This prototype opens nothing, so no money can move.</p>`, "I've paid", () => {
+      s.pre[I()] = { cents: c, st: 'said' }; tell([ADMIN], `${I()} says they paid ${eur(c)} early for ${d}`, 'review-' + s.id); draw(); toast(`Thanks. ${ADMIN} will confirm it.`);
+    }, 'Not yet');
+  },
+  preSet({ id, n, v }) {
+    const s = find(id), x = s.pre[n], d = day(toDate(s.date));
+    if (v === 'paid') { x.st = 'paid'; tell([n], `${ADMIN} confirmed your ${eur(x.cents)} for ${d}`, 'session-' + s.id); toast(`${n} marked as paid`); }
+    else { delete s.pre[n]; tell([n], `${ADMIN} can't find your ${eur(x.cents)} for ${d}. Please check`, 'session-' + s.id); toast(`${n} moved to not paid`); }
+    draw();
+  },
+  refunded({ i }) { const x = S.refunds[i]; x.done = true; tell([x.n], `${ADMIN} sent your ${eur(x.cents)} back`, 'payments'); draw(); toast(`${x.n} marked as refunded`); },
+  said({ id }) {
+    const p = findPast(id), x = p.people.find(x => x.n === I()); x.pay = 'said';
+    tell([ADMIN], `${I()} says they paid ${eur(x.cents)} for ${day(toDate(p.date))}`, 'collect-' + p.id); draw(); toast(`Thanks. ${ADMIN} will confirm it.`);
+  },
+  saveLink() {
+    const v = $('f-link').value.trim(), ok = revolut(v);
+    if (v && !ok) { return fail('Use a Revolut link, such as revolut.me/your-name.', 'f-link'); }
+    S.link = ok; delete S.form.link; S.past.forEach(p => { if (p.stage === 'collect') p.link = ok; }); location.hash = 'organise'; toast(ok ? 'Payment link saved' : 'Payment link removed');
+  },
+  saveDeadline({ id }) {
+    const s = find(id), dl = `${$('f-cd').value}T${$('f-ct').value}`, d = new Date(dl);
+    const e = isNaN(d) ? 'Add a date and time.' : d >= new Date(`${s.date}T${s.from}`) ? 'The deadline must be before the game starts.' : d <= now() ? 'Choose a time that has not passed.' : s.in.length && d < deadline(s) ? 'People have already joined, so you can only make it later.' : '';
+    if (e) return fail(e, 'f-cd');
+    s.dl = dl; tell(s.in, `New deadline for ${day(toDate(s.date))}: ${by(s)}`, 'session-' + s.id); location.hash = 'review-' + id; toast('Deadline changed and players told');
+  },
+  create() {
+    const f = S.form, court = cents(f.cost), shut = cents(f.shut), to = endOf(f), num = v => /^\d+([.,]\d{1,2})?$/.test(String(v).trim());
+    if (!to) return fail('Choose a start time and length that end before midnight.', 'f-from');
+    if (new Date(`${f.date}T${f.from}`) <= now()) return fail('This start time has passed. Choose a later one.', 'f-from');
+    if (!f.court.trim()) return fail('Add a court.', 'f-court');
+    const busy = S.sessions.find(g => g.status !== 'cancelled' && g.date === f.date && g.court.toLowerCase() === f.court.trim().toLowerCase() && g.from < to && f.from < g.to);
+    if (busy) return fail(`${busy.court} already has a game that day, ${tm(busy.from)} to ${tm(busy.to)}. Change the time or the court.`, 'f-from');
+    if (!num(f.cost) || !court) return fail('Add the court fee, such as 24.00.', 'f-cost');
+    if (!num(f.shut)) return fail('Add the shuttle fee. Use 0 if there is none.', 'f-shut');
+    const dl = new Date(`${f.dd}T${f.dt}`), bad = isNaN(dl) ? 'Add a date and time for leaving free.' : dl >= new Date(`${f.date}T${f.from}`) ? 'The time to leave free must be before the game starts.' : dl <= now() ? 'The time to leave free has already passed. Choose another time.' : '';
+    if (bad) { if (!f.custom) { f.custom = true; draw(); } return fail(bad, 'f-dd'); }
+    S.sessions.push({ id: S.nextId++, date: f.date, dl: `${f.dd}T${f.dt}`, from: f.from, to, court: f.court.trim(), cost: court + shut, shut, min: f.min, max: f.max, status: 'open', wait: [], out: [], in: [], pre: {} });
+    tell(EVERYONE.filter(n => n !== I()), `New game: ${day(toDate(f.date))}, ${tm(f.from)}. Are you in?`, 'session-' + (S.nextId - 1)); S.day = f.date; S.month = f.date.slice(0, 7); Object.assign(f, { touched: false, open: false, custom: false }); const nx = toDate(f.date); nx.setDate(nx.getDate() + 7); f.month = iso(nx).slice(0, 7); A.pick({ v: iso(nx) }); location.hash = 'organise'; toast('Game created and members told');
+  }
+};
+
+const ORG = ['organise', 'overview', 'review', 'who', 'collect', 'new', 'people', 'person', 'link', 'colours', 'deadline'];
+const OUT = ['welcome', 'signin', 'code', 'avatar'];
+const LOOKS = [['berry', 'Berry and lime'], ['teal', 'Teal and orange'], ['green', 'Green and yellow']];
+const size = () => { document.documentElement.style.fontSize = S.size + '%'; document.documentElement.dataset.look = S.colour; document.documentElement.dataset.mode = S.mode; };
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Short on purpose: it covers loading, it never makes people wait for a show.
+function splash() {
+  const e = $('splash'); e.innerHTML = `<div class="hit"><svg class="bat" viewBox="0 0 60 90"><g fill="none" stroke="#fff" stroke-linecap="round" transform="rotate(20 30 45)"><ellipse cx="30" cy="28" rx="18" ry="23" stroke-width="4" fill="#ffffff2b"/><path d="M20 10V46M27 6V50M34 6V50M41 10V46M13 20H47M12 28H48M13 36H47" stroke-width="1"/><path d="M30 51V68" stroke-width="3.5"/><path d="M30 68V86" stroke="#ff9d42" stroke-width="7"/></g></svg>${shuttle()}</div><span>Shuttle Strikers</span>`; e.className = 'hall'; e.hidden = false;
+  setTimeout(() => e.classList.add('go-out'), calm ? 600 : 1300); setTimeout(() => e.hidden = true, calm ? 600 : 1550);
+}
+function draw(moved) {
+  let [v, id] = (location.hash.slice(1) || 'sessions').split('-');
+  if (!Object.hasOwn(V, v) || (ORG.includes(v) && !S.organiser)) v = 'sessions';
+  if (!S.auth && !OUT.includes(v)) v = 'welcome';
+  if (S.auth && OUT.includes(v) && v !== 'avatar') v = 'sessions';
+  const out = !S.auth; $('app').className = `${out ? 'out' : ''} ${moved ? 'enter' : ''}`; $('nav').hidden = out;
+  if (moved) { $('dlg').close(); if (v !== 'link') delete S.form.link; }
+  const act = document.activeElement, keep = act?.id, had = $('app').contains(act), card = act?.closest('[id^=game-]')?.id;
+  $('app').innerHTML = V[v](id) + (out ? '' : '<p class="soft fine">Prototype with invented people and sample data. Today is Fri 8 Jan.</p>');
+  if (slide && $('track')) $('track').scrollLeft = $('track').children[slide].offsetLeft - $('track').children[0].offsetLeft;
+  if (v === 'updates') (S.updates[I()] || []).forEach(u => u.fresh = 0);
+  const n = fresh(), tab = ORG.includes(v) ? 'organise' : v === 'avatar' ? 'me' : v === 'session' ? 'sessions' : v;
+  $('tabs').innerHTML = [['sessions', 'Games'], ['payments', 'Pay'], ['updates', 'Updates'], ['me', 'You'], ...(S.organiser ? [['organise', 'Organise']] : [])].map(([h, l]) => `<a href="#${h}" ${h === tab ? 'aria-current="page"' : ''}><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${ICON[h]}</svg>${l}${h === 'updates' && n ? `<span class="dot" aria-label="${n} new">${n}</span>` : ''}</a>`).join('');
+  const seg = (k, val, l) => `<button id="${k}${+val}" data-set="${k}" data-v="${+val}" aria-pressed="${S[k] === val}">${l}</button>`;
+  $('pc').innerHTML = `${seg('organiser', false, 'Player 1')}${seg('organiser', true, 'Admin')}${seg('after', false, '4 PM')}${seg('after', true, '6:05 PM')}<button data-do="restart">Start again</button>`;
+  document.title = $('app').querySelector('h1').innerText.replace(/\s+/g, ' ') + ' - Shuttle Strikers';
+  if (moved) { scrollTo(0, 0); $('app').querySelector('h1').focus({ preventScroll: true }); } else ((keep && $(keep)) || (card && $(card)?.querySelector('.who')) || (had && $('app').querySelector('h1')) || null)?.focus({ preventScroll: true });
+  sync();
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (d.go) location.hash = d.go;
+  else if (d.do) A[d.do](d);
+  else if (d.set) { S[d.set] = d.v === '1'; if (d.set === 'organiser') S.auth = true; const h = '#' + (S.organiser ? 'organise' : 'sessions'); if (d.set === 'organiser' && location.hash !== h) location.hash = h; else draw(); }
+});
+document.addEventListener('change', e => { const { name, value } = e.target; if (name === 'size') { S.size = +value; size(); } if (name === 'mode') { S.mode = value; size(); } if (name === 'look') A.paint({ v: value }); if (name === 'showtags') { S.hide[I()] = !e.target.checked; toast(e.target.checked ? 'Other players can see your tags' : 'Only you and admins see your tags'); } if (name === 'char' || name === 'col') { S.look[I()][name === 'char' ? 0 : 1] = +value; draw(); } if (name === '' && e.target.id === 'f-from') draw(); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('#app input:not([type=radio])')) $('app').querySelector('.go')?.click(); });
+document.addEventListener('input', e => { if (e.target.ariaInvalid) { e.target.removeAttribute('aria-invalid'); $('err').textContent = ''; } const k = e.target.dataset.f; if (k) { S.form[k] = e.target.value; if (k === 'cost' || k === 'shut') $('sum').innerHTML = sums(); if (k !== 'link') { S.form.touched = true; $('gist').innerHTML = gist(); } } });
+// Keeps the "1 of 3" text and arrows in step with swiping. Wider screens show two or three games at once.
+function sync() {
+  const t = $('track'), pos = $('pos'); if (!t || !pos || !t.clientWidth) return;
+  const c = getComputedStyle(t), all = t.children.length, step = t.children[1].offsetLeft - t.children[0].offsetLeft;
+  const seen = Math.max(1, Math.min(all, Math.floor((t.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) + parseFloat(c.columnGap)) / step + .05)));
+  const end = t.scrollLeft + t.clientWidth >= t.scrollWidth - 2;
+  slide = end ? all - seen : Math.min(all - seen, Math.round(t.scrollLeft / step));
+  const text = seen > 1 ? `${slide + 1} to ${slide + seen} of ${all}` : `${slide + 1} of ${all}`;
+  if (pos.textContent !== text) pos.textContent = text;
+  [slide === 0, slide === all - seen].forEach((off, i) => off ? $('sl-' + i).setAttribute('aria-disabled', 'true') : $('sl-' + i).removeAttribute('aria-disabled'));
+}
+document.addEventListener('scroll', e => { if (e.target.id === 'track') sync(); }, true);
+addEventListener('resize', sync);
+document.addEventListener('toggle', e => { if (e.target.id === 'more') S.form.open = e.target.open; }, true);
+addEventListener('hashchange', () => draw(true));
+
+$('logo').innerHTML = shuttle() + 'Shuttle Strikers';
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => ({ S }));
+const start = d => { if (d?.S) S = { ...SAMPLE(), ...d.S }; else splash(); size(); draw(); };
+hot?.ready ? hot.ready(start) : start(hot?.data);
+}
+</script>
+</body>
+</html>
