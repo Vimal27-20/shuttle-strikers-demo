@@ -1,6 +1,6 @@
 // Lets the installed app open without internet. It asks the network first, so updates always show,
 // and falls back to the last saved copy.
-const CACHE = 'strikers-v2';
+const CACHE = 'strikers-v3';
 const FILES = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];
 
 self.addEventListener('install', e => {
